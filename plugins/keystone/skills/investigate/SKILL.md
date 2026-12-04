@@ -41,6 +41,14 @@ environment, not in what you show. Captured artifacts (HAR files, logs) carry au
 quote only the lines that carry the signal. If the redacted output isn't enough to diagnose,
 say so and ask.
 
+## Two failed fixes → test the premise
+
+When two fixes have failed the same check, stop and write down the one sentence both of them
+assumed ("the cache is stale", "the request reaches this handler"). Test that sentence directly
+before writing a third fix: find an observation that would come out differently if it were
+false, and make it. Look at which cases fail, not only how badly. If the premise is false, start
+the next hypothesis from what the failures share.
+
 ## Three failed fixes → question the architecture
 
 Count the attempts. Under three, go back to step 2 with what the failure just taught you. **At

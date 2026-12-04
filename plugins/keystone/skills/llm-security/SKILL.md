@@ -5,7 +5,7 @@ description: Security review for LLM and agent code — prompt injection, tool/o
 
 # LLM & Agent Security
 
-The attack surface web reviews miss. Use alongside `security-review` whenever a model is in
+The attack surface web reviews miss. Use alongside `app-security` whenever a model is in
 the loop — LLM API apps, agent frameworks, MCP tools/servers, RAG pipelines, knowledge bases.
 
 ## The one principle
@@ -213,7 +213,7 @@ For an agent with tools, do an explicit action audit — the failure mode is rar
 ## Resources
 
 - [OWASP Top 10 for LLM Applications (2025)](https://genai.owasp.org/llm-top-10/)
-- keystone: `scan.js` (injection tripwire), `guard.js` (sink blocks), `security-review`
+- keystone: `scan.js` (injection tripwire), `guard.js` (sink blocks), `app-security`
   (web vulns), and the user-run `/cso` (full audit).
 - For a full source-first audit of an AI/agent codebase with coverage tracking, the optional
   Cloudflare `security-audit` companion (see the keystone README) carries a deeper AI and

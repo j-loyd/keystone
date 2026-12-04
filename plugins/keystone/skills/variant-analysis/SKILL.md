@@ -11,7 +11,7 @@ variants.** (Methodology inspired by Trail of Bits' `variant-analysis`; written 
 
 ## When to run
 
-Right after: a bug fix, a security finding (from `security-review`/`api-security`/
+Right after: a bug fix, a security finding (from `app-security`/`api-security`/
 `llm-security`/`/cso`), a failing-test root cause, or a code-review issue. Before you mark
 it resolved.
 

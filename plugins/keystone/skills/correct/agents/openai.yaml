@@ -1,0 +1,5 @@
+interface:
+  display_name: "Correct"
+  short_description: "Turn repeated agent mistakes into checks that make them impossible"
+policy:
+  allow_implicit_invocation: false

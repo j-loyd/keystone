@@ -51,6 +51,8 @@ instead of working around it.
 - **Unfinished work.** Don't record task state here. Tell the user there's unfinished work
   and to run `/handoff`.
 - **Decisions and their reasons** go to the spec, an ADR (`docs/adr/`), or the project notes.
+  When the user overruled an agent on how an initiative should go, propose the rule for the
+  outcome doc's `## Overrules` (`docs/outcomes/`) too, so every later spec and review applies it.
 - **Hard-won facts**, things you learned by testing or investigating, go to the `LF` file,
   which every worktree of the repo shares and git never commits (outside a git repo there is
   none; use memory). The
@@ -81,7 +83,9 @@ instead of working around it.
   instead of prose; a check is paid for once, and a written rule is re-judged on every diff.
   Propose rules as CLAUDE.md/AGENTS.md edits, or as a global `~/.claude/INSTINCTS.md` entry
   with an evidence-backed confidence and a retirement condition ("retire once lint rule X
-  exists"). Never write a rule without asking.
+  exists"). Never write a rule without asking. If the mistake is already on record (a lesson,
+  instinct, or rule that was broken again), it's a repeat and prose has already failed:
+  suggest `/correct` for that class instead of another written rule.
 
 Every candidate names the real thing that taught it. If you can't point to what happened, it's
 a guess, so drop it.

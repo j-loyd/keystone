@@ -6,16 +6,17 @@
 keystone is a single installable Claude Code plugin that bundles **one winner per
 capability** across four layers:
 
-- **Build pipeline** — `/spec` → tickets → `/implement`, with an integrate-first rule and an
-  over-engineering gut check; worktrees, verification, review.
+- **Build pipeline** — `/spec` → tickets → `/implement`, with a "do we need this at all?" check
+  (`/clearance`), outcome docs every step is judged against, and an over-engineering gut check;
+  worktrees, verification, review.
 - **Domain language** — a GLOSSARY.md glossary + ADRs, grilling, deep-module design vocabulary.
-- **Explicit workflows** — challenge, qa, cso, investigate, ship, wrap.
+- **Explicit workflows** — challenge, qa, cso, investigate, preflight, wrap.
 - **Harness & judgment** — tiered model routing, security review, and the
   instinct/memory/security-hook harness.
 
 What Claude Code now ships itself, keystone no longer duplicates: bare `/review`, `/simplify`,
 `/code-review`, and `/security-review` are **Claude Code built-ins**. keystone's own reviewer
-is the `code-reviewer` agent (Riley), which `/ship` dispatches as its review gate.
+is the `code-reviewer` agent, which `/preflight` dispatches as its review gate and whose findings it then judges.
 
 Design is intentionally **out of scope** — the `impeccable` suite stays a separate plugin.
 
@@ -23,10 +24,10 @@ Design is intentionally **out of scope** — the `impeccable` suite stays a sepa
 
 ```
 plugins/keystone/
-├── skills/      33 skills: 20 model-invocable (verification + agent/loop design + domain language + security +
-│                challenge/audit + git + wrap/pickup) and 13 user-only (spec, to-tickets, implement, setup, ship,
-│                qa, cso, investigate, debt, handoff, guard, onboard-codebase, brief — no context cost until you run them)
-├── agents/      the crew: Mason (implementer) · Riley (reviewer) · Sage (security)
+├── skills/      36 skills: 20 model-invocable (verification + agent/loop design + domain language + security +
+│                challenge/audit + git + wrap/pickup) and 16 user-only (keystone, spec, clearance, to-tickets, implement, setup, preflight,
+│                qa, cso, investigate, debt, handoff, guard, onboard-codebase, brief, correct — no context cost until you run them)
+├── agents/      the crew: implementer · code-reviewer · security-reviewer
 ├── hooks/       instincts.js · guard.js (+ guard-state.js, patch-paths.js) · scan.js · notify.js · learnings.js + hooks.json
 └── templates/   handoffs/README.md (the continuity index seed)
 templates/       INSTINCTS.md · MEMORY.md · GLOSSARY.md · adr/
@@ -39,12 +40,13 @@ nothing into context until you type them; the model can't start them on its own.
 
 | Group       | Skills                                                                                                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build       | `/spec` (idea → spec → tickets) · `/to-tickets` · `/implement` (tickets → integration branch) · `/setup` (tracker + domain docs, once per repo) · `/challenge` (fresh-eyes assumption red-team) |
+| Start       | `/keystone` — not sure which command? It reads every skill's description and recommends one, with what usually comes next. `/keystone list` shows them all |
+| Build       | `/spec` (idea → spec → tickets) · `/clearance` (do we need to build this? retire, reuse, extend, platform, merge, or build the minimum, with evidence) · `/to-tickets` · `/implement` (tickets → integration branch) · `/setup` (tracker + domain docs, once per repo) · `/challenge` (fresh-eyes assumption red-team) |
 | Review & QA | `/qa` · `/cso` · `/investigate` · `/debt` (deferred-shortcut ledger) · `/audit` (whole-repo over-engineering scan) · `/onboard-codebase` |
-| Ship        | `/ship` (never auto-commits; dispatches the `code-reviewer` agent as its review gate)                                                           |
+| Ship        | `/preflight` (never auto-commits; dispatches adversarial `code-reviewer` agents, two in parallel for high-risk changes, then judges their findings itself; pins the result to the exact staged tree and re-reviews every fix). Named so it doesn't collide with Claude Code's built-in `/ship`, which commits, pushes, and opens a PR |
 | Communicate | `/brief` — turn a spec, PR, or the session's work into a one-page plain-English brief for a business reader, leading with what you need from them (approve, choose, or FYI) |
 | Continuity  | `/handoff` (resume note, mid-task) · `/pickup` (resume) — the blessed `/handoff` → `/clear` → `/pickup` flow                                   |
-| Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. |
+| Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. · `/correct` — turn a mistake agents keep repeating into a check that makes it impossible (structure → types → lint → test, prose last), proven to fail on a real past instance |
 | Safety      | `/guard` — see below                                                                                                                            |
 
 `/guard` modes (one skill; it replaces the separate freeze, careful, and unfreeze commands from 0.x):
@@ -63,23 +65,27 @@ nothing into context until you type them; the model can't start them on its own.
 
 1. **Understand** — if the idea is fuzzy, a grilling interview (answers are written into the spec
    as they arrive, so a compaction loses nothing). On a project already underway it first reads
-   the docs and history, then opens with contradicting decisions and never-decided areas.
-2. **Write the spec** — including a section titled _"Integrate and be creative where possible;
-   build where necessary"_: per capability, the package or service to integrate (legitimacy- and
-   live-repo-checked), how existing pieces combine, or why it has to be built. Plus the security
-   questions that apply.
+   the docs and history, then opens with contradicting decisions and never-decided areas. It also
+   finds the initiative's outcome doc (`docs/outcomes/`), or offers to write one through grilling.
+   - **Do we need to build it?** — before any solution, a fresh subagent walks the `/clearance`
+     ladder: retire, reuse, extend, a platform built-in, merge with other work, or build the
+     minimum, each verdict backed by evidence. Retire or merge ends the spec there.
+2. **Write the spec** — starting from the rung it took. It answers the outcome doc's decision
+   tests and has a **Cheapest path** section: per capability, the existing module, the package or
+   service (legitimacy- and live-repo-checked), or the minimum build with its appetite and
+   no-gos. Plus the security questions that apply.
 3. **Over-engineering gut check** — six one-line answers; whatever fails gets cut. Bigger specs
    get offered `/challenge`.
 4. **Tickets** — tracer-bullet slices with blocking edges, as local files under
    `.scratch/<feature>/issues/` by default (GitHub, GitLab, or Linear via `/setup`).
 5. **`/implement`** — an integration branch, one implementer subagent per unblocked ticket in its
-   own worktree, merge as each lands, one final `code-reviewer` pass. It never pushes or merges to
+   own worktree, merge as each lands, a final `code-reviewer` pass and a re-review of its fixes. It never pushes or merges to
    main unasked. Without subagents it works the tickets one at a time; re-running it resumes from
    the frontier.
 
 ### Workflow defaults baked in
 
-- **No surprise commits** — `/ship` prepares everything and stops for an explicit go-ahead;
+- **No surprise commits** — `/preflight` prepares everything and stops for an explicit go-ahead;
   `/implement` commits only to ticket and integration branches and never pushes or merges to
   main unasked.
 - **Cost tiers** — the implementer runs on the mid tier (`model: sonnet`), the code and security
@@ -96,7 +102,7 @@ nothing into context until you type them; the model can't start them on its own.
   detection, budget enforcement on top of the harness's `/goal` / `/loop` / `/schedule`) —
   harness-neutral and model-agnostic.
 - **Chrome MCP** — `/qa` drives the Claude in Chrome MCP tools, no browse daemon.
-- **Security (first-class)** — three skills: `security-review` (OWASP 2025, source→sink
+- **Security (first-class)** — three skills: `app-security` (OWASP 2025, source→sink
   methodology), `api-security` (full OWASP API Top 10:2023 — REST/GraphQL/webhooks), and
   `llm-security` (OWASP LLM Top 10:2025); the `security-reviewer` agent (traces +
   adversarially verifies, confirmed / needs validation), the `/cso` audit, and the always-on
@@ -129,12 +135,13 @@ nothing into context until you type them; the model can't start them on its own.
 - **Named rigor techniques** — verification has a test-quality audit + wired/stub ladder (a
   green suite that proves nothing won't pass); `/investigate` states what it expects to see
   before each check and escalates to an architecture question after three failed fixes; `/spec`
-  runs a package-legitimacy check and an over-engineering gut check; `challenge` applies a
+  runs a need check, a package-legitimacy check, and an over-engineering gut check; `challenge` applies a
   pre-mortem, an assumption ledger, and a survivability score.
-- **A named crew** — `/implement` dispatches **Mason** (the `implementer` agent; the only one who
-  edits code, failing test first) per ticket, then **Riley** (`code-reviewer`) reviews the whole
-  integration branch once, with **Sage** (`security-reviewer`) added for sensitive surfaces.
-  Reviewers report, never edit.
+- **A crew of three agents** — `/implement` dispatches the `implementer` (the only one who
+  edits code, failing test first) per ticket, then the `code-reviewer` (two in parallel for
+  high-risk changes) reviews the whole integration branch, with the `security-reviewer` added for
+  sensitive surfaces, and the fixes get one re-review. Reviewers report, never edit; the
+  orchestrator judges their findings.
 
 ## Install
 
@@ -185,7 +192,7 @@ so lift the freeze for the run or pick a git-ignored directory inside the repo.
 ### Trail of Bits
 
 keystone owns the **judgment layer** — stack-tuned + LLM security knowledge
-(`security-review`, `api-security`, `llm-security`, `variant-analysis`) and the integration
+(`app-security`, `api-security`, `llm-security`, `variant-analysis`) and the integration
 glue (`/cso`, `security-reviewer`, `scan.js`). It deliberately does **not** ship thin
 wrappers around external scanners. For the **tool-heavy / deep-research layer**, install
 Trail of Bits' maintained skills (CC-BY-SA-4.0 — installed alongside, not vendored, so
@@ -202,7 +209,7 @@ keystone stays MIT):
 
 How they fit together:
 
-- `/cso` and `security-review` call into ToB's `static-analysis` + `supply-chain-risk-auditor`
+- `/cso` and `app-security` call into ToB's `static-analysis` + `supply-chain-risk-auditor`
   for the automated sweep; keystone does the stack-specific manual depth.
 - `variant-analysis` (keystone) → hand off to ToB's `semgrep-rule-creator` to make a finding permanent.
 - ToB's `differential-review` is the deep security diff pass; keystone's `code-reviewer` agent
@@ -232,7 +239,7 @@ model_reasoning_effort = "medium"
 ```toml
 # ~/.codex/agents/code-reviewer.toml
 name = "code-reviewer"
-description = "Reviews a diff for production-readiness and returns PASS/CONCERNS/FAIL."
+description = "Adversarially reviews a diff and returns evidence-backed findings with a recommended PASS/CONCERNS/FAIL verdict."
 developer_instructions = """<paste the body of keystone's agents/code-reviewer.md>"""
 model = "<your high-tier model>"
 model_reasoning_effort = "high"
@@ -279,7 +286,8 @@ keystone stands on the shoulders of several MIT-licensed open-source projects �
 **[superpowers](https://github.com/obra/superpowers)** (Jesse Vincent), **[Matt Pocock's
 skills](https://github.com/mattpocock/skills)**, **[gstack](https://github.com/garrytan/gstack)**
 (Garry Tan), **[ECC](https://github.com/affaan-m/ECC)** (Affaan Mustafa), and
-**[agent-skills](https://github.com/addyosmani/agent-skills)** (Addy Osmani) — plus methodology
+**[agent-skills](https://github.com/addyosmani/agent-skills)** (Addy Osmani), and
+**[pstack](https://github.com/cursor/plugins/tree/main/pstack)** (Lauren Tan) — plus methodology
 inspiration from Trail of Bits and others. Per-component provenance and the upstream license
 notices are in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 

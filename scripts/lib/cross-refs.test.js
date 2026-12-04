@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const { checkCrossReferences, findCrossReferences, knownNames } = require("./cross-refs.js");
+const { BUILTIN_COMMANDS, checkCrossReferences, findCrossReferences, knownNames } = require("./cross-refs.js");
 
 function tree(files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "ks-xref-"));
@@ -140,4 +140,16 @@ test("the real keystone tree has no dangling cross-references", () => {
     result.dangling.map((d) => `${path.relative(root, d.file)}:${d.line} -> ${d.raw}`).join("\n"),
   );
   assert.ok(result.refsChecked > 100, `only ${result.refsChecked} references checked`);
+});
+
+// A keystone skill that shares a name with a Claude Code built-in is unreachable as /<name>:
+// the built-in wins (1.0.5 renamed /ship to /preflight after a built-in /ship shipped).
+// Add new built-ins to BUILTIN_COMMANDS and this test catches the collision.
+test("no keystone skill shares a name with a Claude Code built-in command", () => {
+  const skillsDir = path.resolve(__dirname, "..", "..", "plugins", "keystone", "skills");
+  const clashes = fs
+    .readdirSync(skillsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && BUILTIN_COMMANDS.has(d.name))
+    .map((d) => d.name);
+  assert.deepStrictEqual(clashes, [], `skill name collides with a built-in: ${clashes.join(", ")}`);
 });

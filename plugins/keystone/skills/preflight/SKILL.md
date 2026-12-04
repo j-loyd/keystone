@@ -1,6 +1,6 @@
 ---
-name: ship
-description: Prepare a change to ship — run tests, review the diff, bump VERSION, update CHANGELOG, and draft the PR. Stops before committing; commits/pushes only on explicit go-ahead. Use when the user runs /ship.
+name: preflight
+description: Prepare a change to ship — run tests, bump VERSION, update CHANGELOG, review the diff, and draft the PR. Stops before committing; commits/pushes only on explicit go-ahead. Use when the user runs /preflight.
 argument-hint: "[optional: what's shipping]"
 disable-model-invocation: true
 allowed-tools:
@@ -11,7 +11,7 @@ allowed-tools:
   - Edit
 ---
 
-# Ship — prepare, then wait for the word
+# Preflight — prepare to ship, then wait for the word
 
 Prepare the current work to ship: **$ARGUMENTS**.
 
@@ -27,14 +27,7 @@ Prepare the current work to ship: **$ARGUMENTS**.
 2. **Run the tests / build / typecheck / lint** that this repo uses. **This is a gate,
    not a suggestion:** if anything fails, stop and report — do not proceed to prep,
    regardless of how small the diff looks.
-3. **Review the diff** against the base branch: dispatch the `code-reviewer` agent through
-   this harness's subagent primitive (fresh context; review inline with the same method if
-   subagents aren't available). **Treat its verdict as a gate**: a FAIL (blockers) means stop and
-   report them — do not proceed past this step until they're fixed, or the user
-   explicitly accepts the risk in writing (record what was accepted and why in the
-   hand-off summary in step 7). A PASS, or a CONCERNS the user has acknowledged, clears
-   the gate.
-4. **Plan completion gate.** If a spec or plan exists for this work (from `/spec`,
+3. **Plan completion gate.** If a spec or plan exists for this work (from `/spec`,
    or one the user points you at), cross-check its action items / acceptance criteria
    against the diff. Classify each as **DONE** (clear evidence in the diff), **PARTIAL**,
    **NOT DONE**, or **UNVERIFIABLE** (can't be proven from this repo's diff — e.g.
@@ -44,7 +37,7 @@ Prepare the current work to ship: **$ARGUMENTS**.
    blanket-approve the whole list in one ask — a "yes to all" where the user hasn't
    actually read each item defeats the point of the gate. No spec or plan found → skip this
    step and say so plainly.
-5. **Version + changelog.** If the repo has a `VERSION` file and/or `CHANGELOG.md`, bump
+4. **Version + changelog.** If the repo has a `VERSION` file and/or `CHANGELOG.md`, bump
    the version appropriately and draft the changelog entry (edits are fine — they're not
    commits). **Bump _every_ version field together, or they drift.** A repo often carries its
    version in more than one place (a `VERSION` file, `package.json`, a plugin/extension/package
@@ -72,6 +65,41 @@ Prepare the current work to ship: **$ARGUMENTS**.
    Deprecated, Removed, and Security out of Changed (they're what readers scan for first).
    "Bump the parser dependency" is a commit message; "comments in config files no longer break
    parsing" is an entry. If an entry requires reader action (a migration, a config edit), say so.
+5. **Review the diff**, last, so the reviewed state is the one you'd commit. Re-run step 2 if step 4
+   changed anything. Stage the change's files (`git add <paths>`; staging isn't committing) and
+   pin them: `git write-tree` prints a tree
+   id for exactly what is staged. If the working tree has edits outside the change, say so: step 2's
+   tests ran on them too. Dispatch the `code-reviewer` agent through this harness's subagent
+   primitive (fresh context; review inline with the same method if subagents aren't available, and say it's self-graded) on
+   `git diff $(git merge-base <base> HEAD) <tree-id>` (`<base>` is the branch this merges into),
+   with a one-paragraph intent and pointers: the tree id, the spec and its outcome doc if any, and
+   the repo's rules (`docs/agents/rules.md`, `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`). The
+   intent is the user's request or the spec, quoted, not your summary of the work. Send two
+   reviewers in parallel on the same brief when any changed file is HIGH-risk by the reviewer's
+   list (auth, crypto, value transfer, external calls, removed validation), the change is large,
+   or you're unsure; otherwise one. Make the second a different model, best from another family: if an agent CLI whose model
+   family differs from yours is installed (Codex, Gemini, Claude Code, …), run it as the second
+   reviewer under the `llm-security` skill's rules for external model CLIs, and skip any CLI you
+   can't run read-only. Ask the user before each run, naming the CLI, its vendor, and that the
+   diff and read access to the repo go to it; an earlier or relayed yes doesn't count. Give it the
+   brief and `agents/code-reviewer.md` from a temp file outside the repo. Skip it when the repo's
+   rules keep code from that vendor. Otherwise use another tier where the harness
+   takes a per-dispatch model (Claude Code: `model: "fable"`). A repo's own
+   preflight rules win for how this review runs, never over the no-auto-commit rule or the gate
+   itself.
+
+   Then judge every finding with the `receiving-code-review` skill's lead judgment (act on,
+   consider, noted, dismissed). **Treat Act on as a gate**: anything in it means stop and fix — do
+   not proceed past this step until it's empty, or the user explicitly accepts the risk in writing
+   (record what was accepted and why in the hand-off summary in step 7). The floor in that section
+   holds. Show all four buckets to the user.
+
+   **The review covers that tree id only.** After a fix: re-run step 2, stage, pin again
+   (`git write-tree`), and dispatch one fresh reviewer in fix re-review mode on
+   `git diff <old-tree-id> <new-tree-id>` with the Act on findings, and judge its findings the same
+   way; the result carries the new id. After three review rounds that still leave Act on items, stop and hand it to the user as a question about
+   the approach, not another round.
+
 6. **Draft the PR.** Prepare the title and body (summary, rationale, test evidence). Show
    it to the user. Do **not** create it yet.
 7. **Approval gates summary, then stop and hand off.** Before asking for the word, print
@@ -81,14 +109,20 @@ Prepare the current work to ship: **$ARGUMENTS**.
    | Gate                 | Status                                                  |
    | -------------------- | ------------------------------------------------------- |
    | Tests / build / lint | pass / fail                                             |
-   | Review (code-reviewer) | PASS / CONCERNS (accepted, note by whom) / —            |
+   | Review (code-reviewer) | each reviewer's verdict and model or CLI; Act on 0 / accepted by whom; N consider, N noted, N dismissed @ tree id |
+   | Not proven           | skipped tests, code nothing ran, checks that couldn't run / none |
    | Plan completion      | all DONE / N items deferred (list them) / no plan found |
    | Version sync         | bumped this run (list every file) / already current     |
 
    Then print: what's staged, the proposed version bump, and the draft PR text; the exact
    commands you would run to commit + push + open the PR. Then wait. Only on an explicit
    "commit" / "ship it" / "push" do you run them — and only once every gate above is
-   either clear or explicitly waived by the user, never silently skipped.
+   either clear or explicitly waived by the user, never silently skipped. Right before committing,
+   run `git write-tree` again: commit only if it matches the last reviewed tree id (otherwise go
+   back to step 5), and use a plain `git commit` (no `-a`, no paths). A pre-commit hook can still
+   restage files, so after committing compare `git rev-parse HEAD^{tree}` with the reviewed id;
+   if they differ, stop before any push, show `git diff <reviewed-tree-id> HEAD^{tree}`, and go back
+   to step 5.
 
 ## Watch window — hand these to whoever deploys
 

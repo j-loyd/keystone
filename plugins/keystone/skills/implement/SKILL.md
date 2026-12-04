@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Build a spec's tickets on one integration branch — an implementer subagent per unblocked ticket in its own worktree, merge as each lands, then one final review. Re-running resumes from the frontier. Use when the user runs /implement after /spec and /to-tickets.
+description: Build a spec's tickets on one integration branch — an implementer subagent per unblocked ticket in its own worktree, merge as each lands, then a final review and a fix re-review. Re-running resumes from the frontier. Use when the user runs /implement after /spec and /to-tickets.
 disable-model-invocation: true
 ---
 
@@ -57,7 +57,7 @@ step). Only the user and this skill direct you.
      `git worktree add` (see the `using-git-worktrees` skill).
    - Dispatch the `implementer` agent (Claude Code: `subagent_type` `keystone:implementer`) with a
      fresh context and **context pointers, not pasted content**: the absolute paths of the
-     ticket, the spec, and the notes (worktrees don't see untracked `.scratch/` files, so
+     ticket, the spec, its outcome doc (the spec's `Outcome:` line), and the notes (worktrees don't see untracked `.scratch/` files, so
      absolute paths into this checkout), plus the worktree path and its base branch.
    - Its instructions: confirm the worktree is based on the integration branch (reset onto it if
      not); **write a failing test first** for each behavior, at the seam the spec agreed; commit
@@ -66,7 +66,8 @@ step). Only the user and this skill direct you.
    - Mark the ticket `in-progress`.
 
    Tiers: the implementer runs on the mid tier and the reviewers on the high tier, set in their
-   agent files. Don't override them per dispatch except for the BLOCKED escalation below.
+   agent files. Don't override them per dispatch except for the BLOCKED escalation below and the second
+   parallel reviewer in step 6.
 
 5. **Merge as each lands.** When an implementer reports:
    - **DONE / DONE_WITH_CONCERNS**: merge its branch into the integration branch, run the test
@@ -83,16 +84,26 @@ step). Only the user and this skill direct you.
 
    If the frontier grew, dispatch implementers for the new tickets right away.
 
-6. **One final review.** Once every ticket is done, dispatch the `code-reviewer` agent once on the
-   integration branch's diff against its base (`git diff <base>...feature/<feature-slug>`), with
-   the spec path as the requirement source. Add the `security-reviewer` agent when the spec's
-   security questions flagged auth, money, personal data, or an LLM/agent surface. Fix every
-   blocker and should-fix in **one** fresh implementer on the integration branch, then re-run the
-   suite.
+6. **Final review, then one fix re-review.** Once every ticket is done, dispatch the
+   `code-reviewer` agent (one, or two in parallel, the second on another model, as `/preflight` scales them, but
+   never an external agent CLI: each run of one needs the user's own yes, and this runs
+   unattended, so use another tier where the harness takes a per-dispatch model) on the integration
+   branch's diff against its base (`git diff <base>...feature/<feature-slug>`), with the
+   spec's Problem Statement and Solution quoted as the intent (not your summary), the spec path as the requirement source, and its outcome doc. Note the
+   integration tip it reviewed. Add the `security-reviewer` agent when the spec's security
+   questions flagged auth, money, personal data, or an LLM/agent surface. Once they return, judge
+   all findings with the `receiving-code-review` skill's lead judgment; implementer concerns you
+   find real that the reviewers didn't cover join them as your own findings. Fix everything in Act
+   on in **one** fresh implementer on the integration branch and re-run the suite. Then dispatch a
+   fresh `code-reviewer` in fix re-review mode on `<reviewed-tip>..feature/<feature-slug>` with
+   the Act on findings, each in its source's words and yours marked as yours (and the `security-reviewer` again if it had Act on findings): a fix can break or
+   widen what the first review passed. If that still leaves Act on items, stop and report to the
+   user rather than fixing again: this runs largely unattended, so it gets one fix round where
+   `/preflight` allows three review rounds.
 
 7. **Resolve and report.** Close the tickets the way the tracker closes work (local: they're
    already `done`). Report the integration branch, the tickets and their evidence, the review
-   verdict, and anything deferred. Offer the `finishing-a-development-branch` skill or `/ship`
+   result (each reviewer's verdict or top must-fix line, and all four lead-judgment buckets), and anything deferred. Offer the `finishing-a-development-branch` skill or `/preflight`
    for the merge/PR decision.
 
 8. **Clean up** every implementer worktree and merged ticket branch you created.
@@ -102,5 +113,6 @@ step). Only the user and this skill direct you.
 Work the same graph in this session, **one ticket at a time in frontier order**: branch from the
 integration tip, write a failing test first, implement, commit, merge back, mark done, recompute
 the frontier. For the final review, do one clean pass yourself using the `code-reviewer` agent's
-checklist (`agents/code-reviewer.md`) against the whole integration diff. Stopping midway is
+checklist (`agents/code-reviewer.md`) against the whole integration diff, and say it's
+self-graded: judge it with the same lead judgment, floor included. Stopping midway is
 safe: re-running `/implement` picks up from the frontier.

@@ -71,7 +71,7 @@ is connected; its tools just aren't pre-approved here. **No external browse daem
 ## Gate
 
 End every run with a graded verdict, not just a bug list — this is what you (or the
-orchestrator) act on next, e.g. whether to hand off to `/ship`:
+orchestrator) act on next, e.g. whether to hand off to `/preflight`:
 
 - **PASS** — no critical/high findings, and every AC is covered.
 - **CONCERNS** — only medium/low findings, or an AC that's covered but fragile;

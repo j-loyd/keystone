@@ -20,6 +20,10 @@ CLAUDE.local.md
 # run it; see docs/plans/archive/2026-06-26-ponytail-borrows.md.
 benchmarks/lean/
 
+# Local-only — communication experiment (pairs with the stashed ATTRIBUTION note). Un-ignore
+# deliberately if it's meant to ship; until then it must not ride along on a `git add -A`.
+benchmarks/communication/
+
 # Local-only — routing-eval harness (TF-IDF description-routing regression gate). Runs in
 # local `node --test` before every ship; deliberately not shipped in the public repo.
 evals/

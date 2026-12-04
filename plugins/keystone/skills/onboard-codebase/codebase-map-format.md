@@ -96,7 +96,7 @@ How the project is tested and how to run it.
 The risk register — the most valuable doc for a newcomer or a reviewer.
 
 - Tech debt and fragile areas (the files people are afraid to touch, and why).
-- Security gaps spotted during mapping (route the serious ones through the `security-review`
+- Security gaps spotted during mapping (route the serious ones through the `app-security`
   skill; record them here regardless).
 - Performance risks (N+1s, unbounded loops/queries, hot paths without caching).
 - Surprising or undocumented behavior; footguns.

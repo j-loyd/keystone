@@ -34,13 +34,13 @@ You understand 1,2,3,6. Unclear on 4,5.
 **Triage in Action (Good):**
 
 ```
-Riley: "blocker — sync.ts:42 unbounded loop can hang on empty input"
-Sage: "high, confirmed — auth.ts:88 IDOR: traced request→DB row, no ownership check, exploit built"
-Sage: "needs validation — cache.ts:12 race under concurrent writes; exploitable only if the
+Code reviewer: "blocker — sync.ts:42 unbounded loop can hang on empty input"
+Security reviewer: "high, confirmed — auth.ts:88 IDOR: traced request→DB row, no ownership check, exploit built"
+Security reviewer: "needs validation — cache.ts:12 race under concurrent writes; exploitable only if the
        cache is shared across instances — check the deploy config's replica count"
 
-✅ Fix Riley's blocker and Sage's confirmed IDOR immediately — both are already demonstrated, no
-   re-verification needed. Run the check Sage named for the race before deciding to fix, defer,
+✅ Fix the code reviewer's blocker and the security reviewer's confirmed IDOR immediately — both are already demonstrated, no
+   re-verification needed. Run the check the security reviewer named for the race before deciding to fix, defer,
    or push back on it.
 ❌ Fix all three in file order, or fix the "high" before the "blocker" because it sounds scarier, or fix the race before the
    check says it can happen —

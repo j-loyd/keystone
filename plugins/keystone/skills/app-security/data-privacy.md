@@ -1,4 +1,4 @@
-<!-- Sibling of security-review/SKILL.md. Data-lifecycle governance: classification,
+<!-- Sibling of app-security/SKILL.md. Data-lifecycle governance: classification,
      minimization, retention, subject rights, and onward sharing. Cited from SKILL.md's
      "Data privacy" section. -->
 

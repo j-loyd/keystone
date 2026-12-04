@@ -1,5 +1,5 @@
 interface:
   display_name: "Spec"
-  short_description: "Idea to spec to tickets, with an integrate-first gut check"
+  short_description: "Idea to spec to tickets, with a need check and an over-engineering gut check"
 policy:
   allow_implicit_invocation: false

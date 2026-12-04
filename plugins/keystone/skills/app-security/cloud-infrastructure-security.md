@@ -1,6 +1,6 @@
 # Cloud & Infrastructure Security — reference
 
-Reference checklist for the `security-review` skill (A02 Security Misconfiguration). Work
+Reference checklist for the `app-security` skill (A02 Security Misconfiguration). Work
 through it when the change deploys to a cloud platform (AWS, Vercel, Railway, Cloudflare),
 configures IAM, sets up CI/CD, manages secrets, or uses infrastructure as code
 (Terraform, CloudFormation).
