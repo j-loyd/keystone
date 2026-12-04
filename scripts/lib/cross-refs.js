@@ -44,8 +44,8 @@ const BUILTIN_COMMANDS = new Set([
   "config", "context", "cost", "doctor", "exit", "export", "feedback", "goal", "help",
   "hooks", "init", "insights", "login", "logout", "loop", "mcp", "memory", "model",
   "permissions", "plan", "plugin", "pr-comments", "release-notes", "resume", "review",
-  "rewind", "sandbox", "schedule", "security-review", "simplify", "skills", "status",
-  "statusline", "tasks", "terminal-setup", "todos", "usage", "verify",
+  "rewind", "sandbox", "schedule", "security-review", "ship", "simplify", "skills", "status",
+  "statusline", "steward", "tasks", "terminal-setup", "todos", "usage", "verify",
 ]);
 
 /** Names that look like references but are routes, paths, or harness built-ins. Each has a reason. */

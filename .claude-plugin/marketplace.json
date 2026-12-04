@@ -5,12 +5,12 @@
   },
   "metadata": {
     "description": "A repo-agnostic Claude Code kit: harness (instincts + security hooks), discipline skills, a domain-language layer, and explicit user-only workflows — plus an optional, pinned security-audit companion.",
-    "version": "1.0.4"
+    "version": "1.0.5"
   },
   "plugins": [
     {
       "name": "keystone",
-      "description": "The keystone plugin: skills (auto-invoked discipline and domain-language, plus user-only workflows like /spec, /implement, /qa, /ship, /cso, /guard) and the instincts/guard/scan/notify/learnings harness hooks.",
+      "description": "The keystone plugin: skills (auto-invoked discipline and domain-language, plus user-only workflows like /spec, /implement, /qa, /preflight, /cso, /guard) and the instincts/guard/scan/notify/learnings harness hooks.",
       "source": "./plugins/keystone",
       "strict": false
     },

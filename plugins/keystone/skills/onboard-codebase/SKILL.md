@@ -55,7 +55,7 @@ Then write `INDEX.md` with the build SHA, branch, and current date (see the form
 ### 4. Secret-scan gate
 
 Before declaring the map done, scan the generated docs for leaked secrets — API keys, tokens,
-private keys, connection strings, JWTs (the patterns the `security-review` skill knows). On a
+private keys, connection strings, JWTs (the patterns the `app-security` skill knows). On a
 hit, stop and surface it; fix the doc to name the variable, not its value. Never commit a
 secret into the map. Honor the no-auto-commit rule: prepare the docs and stop — committing is
 the user's call.
@@ -72,7 +72,7 @@ The map is _structure_; these are _language_ and _decisions_, and they build on 
 ### 6. Surface risks
 
 `CONCERNS.md` is your risk register. Its entries are the first candidates for `/wrap` and for
-`improve-codebase-architecture`; route serious security findings through `security-review`.
+`improve-codebase-architecture`; route serious security findings through `app-security`.
 
 **Keep `CONCERNS.md` out of a public repo — it is local-by-default.** A risk register enumerates
 weaknesses, security gaps, and known bypasses; publishing it hands attackers a roadmap and airs

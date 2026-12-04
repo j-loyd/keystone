@@ -14,7 +14,7 @@ update check report "already at latest" on a stale number. On every release, bum
 3. `.claude-plugin/marketplace.json` → `metadata.version`
 
 Then `grep -rn "<old-version>" --include='*.json' VERSION` to confirm nothing is left behind,
-and add the matching `CHANGELOG.md` entry. `/ship` carries the agnostic reminder; this is the
+and add the matching `CHANGELOG.md` entry. `/preflight` carries the agnostic reminder; this is the
 concrete file list for this repo.
 
 ## Conventions

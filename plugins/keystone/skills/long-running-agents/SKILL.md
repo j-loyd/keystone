@@ -152,7 +152,7 @@ agent degrades one run rather than the whole budget.
   cold-start re-pays the orientation cost every cycle; a single long session with resets
   does better.
 - **A spec already exists with independent tickets** — that's `/implement` (orchestrated,
-  one final review), not an autonomous loop. Loops are for work you _can't_ fully plan
+  one final review plus a fix re-review), not an autonomous loop. Loops are for work you _can't_ fully plan
   up front or that must run unattended.
 - **The loop exists to avoid writing a spec.** A loop amplifies its spec's quality in both
   directions; garbage spec, confidently iterated garbage.

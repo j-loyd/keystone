@@ -2,6 +2,112 @@
 
 All notable changes to keystone are recorded here.
 
+## [1.0.5] — 2026-11-24
+
+### Added
+
+- **`/keystone`: which command do I want?** Describe what you're doing (or just run it) and it
+  recommends one command, two at most, with the exact line to type and what usually comes next.
+  It reads every skill's own description each time, so it can't drift from the kit.
+  `/keystone list` shows every user-only command. User-only.
+- **`/clearance`: are we cleared to build this?** Run on an ask, a ticket, a spec, or a whole
+  backlog, it takes the first rung of one ladder that holds: retire it (nobody uses it), reuse
+  what exists, extend it, use a platform built-in, merge it with other work, or build the minimum
+  with an appetite and no-gos. Every verdict cites evidence or says what was searched, and the
+  judging runs in a fresh subagent so whoever wrote the ask doesn't grade it. A backlog gets
+  parallel reviewers plus one cross pass for merges. Guards are never cut to climb a rung:
+  security, data-loss handling, validation, accessibility, and data completeness. User-only.
+- **Outcome docs.** `grilling` has an outcome mode that interviews you into
+  `docs/outcomes/<initiative>.md`: goal, anti-goals, what "better" means, 4 to 6 yes/no decision
+  tests, done and kill criteria, and the rules you set by overruling an agent. `/spec` records
+  which outcome doc it serves and answers its decision tests; `/implement` passes the doc to every
+  implementer; the reviewer checks the diff against it; `/wrap` proposes your overrules for it.
+
+- **`/correct`: make repeated mistakes impossible.** `/wrap` records a lesson so the next session
+  is reminded; `/correct` changes the repo so the next session can't make the mistake. It reads
+  the repo's lessons file, the rules already on record (`CLAUDE.md`, `AGENTS.md`, `INSTINCTS.md`),
+  reverts, and review comments, and groups mistakes into classes: two independent instances, or
+  one repeat of a rule that was already written down. Each class gets the highest fix that works:
+  structure, then types, then a lint or CI check whose error names the fix, then a test, with
+  prose last. You approve each one. Every check is shown failing on a real past instance before it
+  counts. A rule-to-enforcer table in the agent rules file tracks what is still prose, and
+  lessons a check now covers are superseded. User-only, so it costs no context until you run it.
+
+### Changed
+
+- **`/spec` checks the need before writing the solution.** A new step runs the `/clearance`
+  ladder before anything is designed, so the reuse question is no longer asked after the spec
+  is written and anchored. The "Integrate and be creative" section is now **Cheapest path**
+  (rung, evidence, and what was cut), plus an **Outcome tests** section. The gut check's reuse
+  question becomes a confirmation that the cheapest path survived writing the spec.
+- **Reviews are pinned to what was reviewed, and fixes get re-reviewed.** `/preflight` now
+  reviews last, after the version bump, so the reviewed state is the one you'd commit. It stages
+  the change and records its `git write-tree` id; the review covers that tree only. After a fix, a fresh
+  reviewer checks just the change between the two trees, against the earlier findings; after
+  three rounds that still leave Act on items it stops and asks you about the approach. It commits only if the staged
+  tree still matches the reviewed one, and checks the commit's tree afterwards (a pre-commit hook
+  can restage files). `/implement` re-reviews its fix
+  pass once and stops for you if Act on items remain. The gate table gains a **Not proven** row.
+- **The crew drops its persona names.** Mason, Riley, and Sage are now just the implementer, the
+  code reviewer, and the security reviewer, named for what they do. Agent ids are unchanged, so
+  dispatches and the Codex TOML keep working.
+- **Review is adversarial, and the dispatcher judges it.** The code reviewer now hunts for real
+  problems from the stated intent (an empty review is a valid result), traces a suspected bug to
+  the path that triggers it, separates root causes from symptoms, and pushes for the
+  restructuring that makes complexity disappear. `/preflight` sends one reviewer for a small
+  change and two in parallel when anything high-risk is touched, the change is large, or it is
+  unsure. The second comes from another model family when an agent CLI such as Codex is
+  installed (run read-only, and only after you say yes to that run; its findings are never
+  treated as proven), otherwise from a different tier. It then judges every finding itself with
+  `receiving-code-review`'s new lead judgment: act on, consider, noted, or dismissed, the usual
+  false positives filtered (nitpicks, hypotheticals, "I'd have done it differently", missing
+  context), and all four lists shown with each reviewer's verdict. Only Act on gates the merge,
+  and it has a floor: a code reviewer's blocker or its proven or safety should-fix, a security
+  reviewer's critical or high, a failed routed checklist item, or a failed outcome test leaves it
+  only with a shown counter-trace or your written acceptance, so the session that wrote the
+  change can't wave its own reviewer off. `/implement` does the same, but never with an
+  external CLI.
+- **The code reviewer reads the repo's own rules and skills** (`AGENTS.md`, `CLAUDE.md`,
+  `REVIEW.md`, `docs/agents/rules.md`). It applies the repo skills its
+  routing table matches to the touched paths, in full; checks the outcome doc's decision tests;
+  asks whether existing code or the platform already does what the diff adds; says what a new
+  guard's failure stops, and replays it on real history only through a read-only path defined in
+  the base branch's rules, as a query, reporting counts and non-personal ids, never rows; judges by
+  the base version when a change edits the rules, a routed skill, or the outcome doc; doesn't read the builder's
+  own review notes before its verdict; and has a fix re-review mode that judges fixes against the
+  repo's rules, not against the earlier finding. Its verdict line now comes first.
+- **`/setup` can scaffold `docs/outcomes/` and `docs/agents/rules.md`** (house rules, review
+  routing, and an optional read-only replay path), plus a pointer file to the repo's catalogs.
+  Optional; it creates only what you accept.
+- **`/ship` is now `/preflight`.** Claude Code added a built-in `/ship` that commits, pushes, and
+  opens a pull request as you, so the bare `/ship` stopped reaching keystone's skill, which does
+  the opposite: it prepares everything and stops before committing. Same skill, new name. Update
+  any muscle memory or notes that say `/ship`.
+- **The `security-review` skill is now `app-security`,** for the same reason: Claude Code's built-in
+  `/security-review` took the bare name, so typing it ran the built-in diff review instead of
+  keystone's. The new name matches its siblings `api-security` and `llm-security`. The model
+  still loads it on its own when you touch auth, input handling, uploads, secrets, or payments.
+- **A new test fails if any keystone skill takes the name of a known Claude Code built-in**
+  (`scripts/lib/cross-refs.test.js`, against the `BUILTIN_COMMANDS` list, which now includes
+  `ship` and `steward`).
+- **The code reviewer proves findings by running them.** For a blocker or should-fix, the reviewer now
+  tries a repro (a failing test or a short script, written outside the working tree) and labels
+  each finding `proven` or `read`. **The reviewer now runs code, where before it only read it.** The
+  runs are bounded: only for changes made in the repo by the user or the crew (outside
+  contributions stay `read`), with no network, real credentials, production data, or new
+  dependencies, and destructive findings are never run. A denied run becomes `read`, so the
+  review doesn't stall. A `read` finding still blocks when the quoted lines are the defect (a
+  committed secret, a `DELETE` with no `WHERE`, a removed authz guard). Speculative "could break later" findings, style, and naming are
+  never blockers. The review also names the one fact the change is safe because of, checks it past
+  where grep stops (library source, run order, wire formats, DB columns, flags), and says whether
+  it was proven. `receiving-code-review` maps `proven` to Confirmed (after rerunning the command)
+  and `read` to Suspected.
+- **`/investigate` tests the premise after two failed fixes.** Before a third attempt, write down
+  the assumption both fixes shared and test it directly. The three-failed-fixes escalation is
+  unchanged.
+- **`/wrap` routes repeats to `/correct`.** A mistake already on record as a lesson, instinct, or
+  rule is a sign prose failed, so `/wrap` suggests `/correct` instead of another written rule.
+
 ## [1.0.4] — 2026-11-20
 
 ### Fixed

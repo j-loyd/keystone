@@ -1,5 +1,5 @@
 ---
-name: security-review
+name: app-security
 description: Review code you wrote for exploitable vulnerabilities by tracing untrusted input to dangerous sinks. Use when adding auth, handling user input or file uploads, creating endpoints, working with secrets or payments, and when the user asks "is this secure" or "security review this". Anchored to OWASP Top 10 (2025). Scope boundary — this reviews source code; use the Aikido tools for dependency and CVE scanning, api-security for endpoint authz depth, and llm-security for anything agent- or model-facing.
 ---
 
@@ -80,7 +80,7 @@ not the whole category.
   Cloud/IAM/CI-CD/IaC: work through
   [`cloud-infrastructure-security.md`](./cloud-infrastructure-security.md).
 - **A03 Software Supply Chain Failures.** Lockfile committed and `npm ci` in CI; postinstall
-  scripts reviewed; typosquats. `/spec`'s integrate-first and package-legitimacy checks catch
+  scripts reviewed; typosquats. `/spec`'s cheapest-path and package-legitimacy checks catch
   invented or typosquatted dependencies before code exists. **Untrusted MCP servers, skills,
   and plugins are supply chain too.** Watch CI that runs untrusted code with privileges, like
   `pull_request_target` checking out PR code while holding secrets. Full pass: the Trail of

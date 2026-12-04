@@ -1,6 +1,6 @@
 ---
 name: spec
-description: The single entry point for building a feature — interview if fuzzy, write the spec with an integrate-first section and an over-engineering gut check, break it into tickets, then hand off to /implement. Use when the user runs /spec with an idea, a problem, or a path to a draft.
+description: The single entry point for building a feature — interview if fuzzy, check whether it needs building at all (/clearance), write the spec against the outcome doc's tests with a cheapest-path section and an over-engineering gut check, break it into tickets, then hand off to /implement. Use when the user runs /spec with an idea, a problem, or a path to a draft.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Drive one feature from idea to implementable tickets: **$ARGUMENTS**
 
-Five steps. **Pause for the user's OK between steps**; each one ends with a short summary and a
+Five steps and a need check. **Pause for the user's OK between steps**; each one ends with a short summary and a
 question like "Ready to write the spec?" Never run ahead into the next step on silence.
 
 ## 0. Where the spec lives
@@ -25,9 +25,14 @@ Read `GLOSSARY.md` and the ADRs in the area you're touching, and use the glossar
 throughout. If only a legacy `CONTEXT.md` exists, treat it as the glossary and offer
 `git mv CONTEXT.md GLOSSARY.md`.
 
+Find the **outcome doc** this feature serves in `docs/outcomes/` (ask if more than one fits) and
+put its path at the top of the draft as `Outcome: <path>`; the implementers and the reviewer
+read it from there. None, and the feature is part of a bigger initiative: offer the `grilling`
+skill's outcome mode once, then carry on without it.
+
 ## 1. Understand it (grill if fuzzy)
 
-If the request is already crisp, say so and skip to step 2.
+If the request is already crisp, say so and skip to step 1.5.
 
 **If the project is already underway**, do a blind-spot pass before asking anything:
 
@@ -42,13 +47,21 @@ Then load the `grilling` skill (and `domain-modeling` when terms are moving) and
 the frontier is empty. **Write each answer into the draft under `## Interview log` as it
 arrives**, not at the end, so a compaction mid-interview loses nothing.
 
+## 1.5. Do we need to build it?
+
+Before any solution is written, run the ladder in [the clearance skill](../clearance/SKILL.md) on
+the request, in a fresh subagent with paths only (the draft, the outcome doc, the repo's rules
+and inventory), never your own leanings; without subagents, run it inline and say it's
+self-graded. RETIRE or MERGE ends the spec here unless the user overrides. Otherwise the Solution
+starts from the rung it took.
+
 ## 2. Write the spec
 
 First sketch the **seams** you'll test the feature at: prefer existing seams, use the highest one
 possible, and aim for the fewest (ideally one). Check them with the user.
 
 Then write the spec into the draft, distilling the interview log into the sections below. Run the
-checks in [checks.md](checks.md) while filling in the integrate section and the security
+checks in [checks.md](checks.md) while filling in the cheapest-path section and the security
 questions.
 
 <spec-template>
@@ -66,16 +79,21 @@ The solution, from the user's perspective.
 A long, numbered list covering every aspect of the feature, each as: "As an <actor>, I want a
 <feature>, so that <benefit>."
 
-## Integrate and be creative where possible; build where necessary
+## Outcome tests
 
-One entry per capability the feature needs:
+Each of the outcome doc's decision tests, answered yes or no with one line of why. A "no" needs a
+reason or a change. Omit the section when there is no outcome doc.
 
-- **Integrate**: the package or managed service that already solves it, with its legitimacy and
-  live-repo check result (see checks.md). Solved problems (auth, payments, email, search, file
-  uploads, queues, rate limiting, crypto, dates/time zones, money, parsing) land here by default.
-- **Combine**: how existing modules, packages, or platform features compose to cover it before
-  anything new is written.
-- **Build**: only the part that's genuinely ours or that nothing fits, with one line on why.
+## Cheapest path
+
+The rung from step 1.5 with its evidence, and what was cut from the ask. Then one entry per
+capability the feature still needs, each with its rung:
+
+- **REUSE / EXTEND**: the existing module, with its `file:line`.
+- **PLATFORM**: the package, built-in, or managed service, with its legitimacy and live-repo check
+  result (see checks.md). Solved problems (auth, payments, email, search, file uploads, queues,
+  rate limiting, crypto, dates/time zones, money, parsing) land here by default.
+- **BUILD-MIN**: only what's genuinely ours or what nothing fits, with its appetite and no-gos.
 
 ## Implementation Decisions
 
@@ -120,7 +138,8 @@ Before any tickets, answer each question in one line under `## Over-engineering 
 2. **Deletion test** on each new module or abstraction: delete it in your head. Does complexity
    vanish (cut it) or reappear across callers (keep it)?
 3. Is this the fewest seams possible, ideally one?
-4. Can an existing package, service, or module do this instead?
+4. Does the cheapest path still hold now that the spec is written? If the Solution landed on a
+   costlier rung than step 1.5 took, say why.
 5. What's the simplest version that works? Is the spec bigger than that? If so, why?
 6. Bigger than a few tickets? Offer `/challenge` on the spec for a fresh-context attack on its
    assumptions before building.

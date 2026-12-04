@@ -14,7 +14,7 @@ allowed-tools:
 
 Comprehensive security audit of **$ARGUMENTS**, anchored to OWASP Top 10 (2025), API
 Security Top 10 (2023), and the LLM Top 10 (2025). This is the deep, deliberate pass; the
-`security-review` skill (web/OWASP) and `llm-security` skill (agent/LLM) carry the full
+`app-security` skill (web/OWASP) and `llm-security` skill (agent/LLM) carry the full
 category lists, and `scan.js` (PostToolUse hook) is the always-on injection tripwire. This
 skill ties them together into an audit.
 
@@ -23,7 +23,7 @@ skill ties them together into an audit.
 > none exists) so it runs in a dedicated context — it traces untrusted→sink and adversarially
 > verifies. For a large scope, fan out one `security-reviewer` per phase below and merge the
 > findings. Frame each dispatch as what it is — an authorized defensive audit of code the user
-> owns — and apply `security-review`'s model-refusal handling: a declined pass is re-framed or
+> owns — and apply `app-security`'s model-refusal handling: a declined pass is re-framed or
 > re-run a tier down, and reported as NOT RUN rather than "no findings."
 
 ## Optional: hand the methodology to the Cloudflare companion
@@ -73,7 +73,7 @@ When you hand off, keystone's rules still apply on top of it:
    untrusted MCP servers, skills, and plugins (in scope, per the override above).
 3. **CI/CD & config.** Over-broad tokens, secrets in CI logs, deploy steps that run
    untrusted code, mutable infra from local machines.
-4. **OWASP Top 10 (2025)** against the application code — apply the full `security-review`
+4. **OWASP Top 10 (2025)** against the application code — apply the full `app-security`
    skill, leading with **Broken Access Control** (IDOR/BOLA, function/property-level, mass
    assignment, RLS), then injection, SSRF, auth failures (JWT alg/exp, cookie flags),
    crypto/password hashing, misconfig/headers/CORS, logging, fail-closed error handling.
@@ -99,7 +99,7 @@ When you hand off, keystone's rules still apply on top of it:
 
 A findings report grouped by severity (**critical / high / medium / low**), each with:
 location (`file:line`), the concrete attack, its OWASP label, and a specific fix — severity
-per the `security-review` skill's anchors. Items whose deciding fact isn't in the source go in
+per the `app-security` skill's anchors. Items whose deciding fact isn't in the source go in
 a **needs validation** list with the check that would settle them; best-practice gaps with no
 attack path go in a **hardening** list. Close with a coverage statement (reviewed / deferred /
 out of scope) and the top 3 must-fix-before-ship items. Verify exploitability where you can —

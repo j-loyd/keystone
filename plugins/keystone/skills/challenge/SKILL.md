@@ -103,7 +103,7 @@ skill's rigor, don't hand-wave:
   version, and what actually breaks without the extra? (`audit`.) Deferring difficulty is not simplifying it.
 - **Have we already built something like this?** Name the existing module, pattern, or library
   this reinvents — reuse beats rebuild, and a hand-rolled version in a deceptive-complexity domain
-  (crypto/auth/date/money/parsing) is a liability. (`/spec`'s integrate-first and package-legitimacy checks +
+  (crypto/auth/date/money/parsing) is a liability. (`/spec`'s cheapest-path and package-legitimacy checks +
   the `code-reviewer` agent's reuse lens.)
 - **Is this the most scalable way?** Where does it break at 10×/100× the data, calls, or team —
   and is any of that a one-way-door structural choice that must be right _now_?

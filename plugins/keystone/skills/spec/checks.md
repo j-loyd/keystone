@@ -1,9 +1,9 @@
 # Spec checks
 
-Two checks `/spec` runs in step 2: the legitimacy check on everything the integrate section names,
+Two checks `/spec` runs in step 2: the legitimacy check on everything the cheapest-path section names,
 and the short list of security questions.
 
-## Integrate first, then verify what you integrate
+## Prefer what exists, then verify what you pick
 
 Deceptive-complexity domains (**cryptography, authentication/sessions, date/time and time-zone
 math, money/decimal arithmetic, parsing untrusted formats**) look simple and are not. A
@@ -55,5 +55,5 @@ spec's `## Security Questions` section:
   call)? Which actions are irreversible, and which need a human approval step? Can fetched or
   user-supplied content inject instructions? What caps the cost of a runaway loop?
 
-For a deeper pass on a security-heavy feature, the `security-review`, `api-security`, and
+For a deeper pass on a security-heavy feature, the `app-security`, `api-security`, and
 `llm-security` skills carry the full checklists.

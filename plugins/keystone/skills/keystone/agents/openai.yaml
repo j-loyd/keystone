@@ -1,0 +1,5 @@
+interface:
+  display_name: "Keystone"
+  short_description: "Which keystone command fits what you're doing"
+policy:
+  allow_implicit_invocation: false

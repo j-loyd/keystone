@@ -54,7 +54,7 @@ const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * Description length at which we warn. Descriptions are always-loaded context, so
  * growth is a real cost — but the threshold is taken from the catalog's own
  * distribution rather than invented: across the 30 skills the shortest is 230
- * chars, the median 331, p90 434, and the longest 512 (security-review). 550 sits
+ * chars, the median 331, p90 434, and the longest 512 (app-security). 550 sits
  * just above the observed ceiling, so it is a ratchet on growth: nothing warns
  * today, and any description that grows past the current worst case gets flagged.
  * Warn-only on purpose — a long description can be the right call.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Clearance"
+  short_description: "Do we need to build this? Retire, reuse, extend, platform, merge, or build the minimum"
+policy:
+  allow_implicit_invocation: false

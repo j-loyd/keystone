@@ -73,6 +73,36 @@ fast to look cooperative, or resisting on principle to look rigorous. Neither is
 "suspected" means the work isn't done yet, not that it's wrong. Route your energy at the
 verification, not at the social read.
 
+## Lead judgment: when you dispatched the reviewers
+
+When the findings come from reviewers you sent (one, or several on the same brief), you are the
+lead, not an aggregator: you hold the context they lacked. Merge duplicates and note who raised
+each. A finding two reviewers raised independently is a strong signal, still to verify (reviewers
+on the same model family share blind spots); a lone one still gets read. Then put every finding in
+one bucket:
+
+- **Act on**: a real correctness, security, or maintainability problem given the actual goal.
+  These gate the merge. The triage matrix above sets which to verify before fixing.
+- **Consider**: legitimate, but you're not sure it's worth the cost now. The user decides.
+- **Noted**: true, but not actionable at this stage.
+- **Dismissed**: wrong, missing context, or taste. One line on why.
+
+**The floor.** You are often the session that wrote the change, so some findings start in Act
+on and leave it only with a counter-trace you show (the repro re-run and passing, the call path
+that can't reach it) or the user's written acceptance: a code reviewer's blocker, or its
+`proven` or safety-boundary should-fix; a security reviewer's critical or high (its medium is
+above the floor); a failed routed-checklist item; and a failed outcome decision test. Hardening and needs-validation
+lists aren't findings for the floor.
+
+Above the floor, filter the usual false positives. *Nitpick gravity*: a review of only nits means
+the code is probably fine, so say so. *Hypotheticals*: trace the call site before accepting "what
+if this is null". *"I'd have done it differently"*: not a finding without a concrete problem.
+*Missing context*: a pattern the codebase uses throughout, a constraint you know about. A real
+problem in code the change neither causes nor worsens goes to Noted, not Dismissed. Don't dismiss a security or correctness
+finding because it's uncomfortable, and say so when reviewers disagree. A long Act on list is a
+cue to look for a shared root cause, not a quota. Show all four buckets with each reviewer's verdict
+(or top must-fix line) beside them: the lists are how the user overrules you.
+
 ## YAGNI Check for "Professional" Features
 
 ```

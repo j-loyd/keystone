@@ -60,6 +60,13 @@ has its own names, so the pipeline applies existing labels instead of creating d
 and write it without asking. Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing at
 per-context glossaries) only when exploration found monorepo signals.
 
+**D. Outcomes and review rules** (optional, one question). Offer `docs/outcomes/` for outcome
+docs (the `grilling` skill's outcome mode writes them) and `docs/agents/rules.md` from
+[rules.md](rules.md): house rules plus a routing table of which repo skill applies to which
+touched path, read by `/clearance`, `/spec`, `/preflight`, and the reviewer. Offer
+`docs/agents/inventory.md` only when the repo has catalogs worth pointing at (a schema export, a
+route list, a component index). Create only what the user accepts; an empty scaffold is noise.
+
 ## 3. Confirm and edit
 
 Show the user a draft of the `## Agent skills` block and of `docs/agents/issue-tracker.md` and
@@ -91,6 +98,7 @@ Then write the docs from the seed templates in this skill's folder:
 - [issue-tracker-gitlab.md](issue-tracker-gitlab.md): GitLab
 - [issue-tracker-linear.md](issue-tracker-linear.md): Linear (fill in the placeholders)
 - [domain.md](domain.md): domain-doc consumer rules and layout
+- [rules.md](rules.md): house rules, review routing, and an optional read-only replay path (section D)
 
 For "other" trackers, write `docs/agents/issue-tracker.md` from the user's description, keeping
 the same headings. On GitHub or GitLab, create each configured label the tracker lacks
