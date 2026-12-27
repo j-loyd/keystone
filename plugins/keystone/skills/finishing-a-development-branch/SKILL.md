@@ -13,8 +13,9 @@ description: Decide how to land completed work — merge, PR, or discard. Use wh
 Run the project's test suite first (`verification-before-completion` — read the whole output).
 Failing → show the failures and stop; don't offer merge or PR on a red suite.
 
-If the change is substantial and `/preflight` hasn't reviewed it as it stands, offer that once
-before the options below. A no is fine: carry on.
+If the change is substantial and `/preflight` hasn't reviewed it as it stands, offer that once,
+as the only question you ask, and wait for the answer before anything else here. A no is fine:
+carry on.
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)

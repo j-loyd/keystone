@@ -16,7 +16,7 @@ All notable changes to keystone are recorded here.
 
 - **Keystone offers the big steps instead of waiting for you to remember them.** `/spec`,
   `/clearance`, `/implement`, and `/preflight` used to run only when typed. Now the agent offers one,
-  once, when it fits (`/preflight` before a pull or merge request, for example) and is told to wait
+  once, as its only closing question, when it fits (`/preflight` before a pull or merge request, for example) and is told to wait
   for your yes. `grilling` is offered when a plan leaves choices open that would change what gets
   built. `/preflight` no longer pre-approves shell commands or edits, so you may see more permission
   prompts.
