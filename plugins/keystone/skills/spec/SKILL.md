@@ -181,8 +181,12 @@ Before any tickets, answer each question in one line under `## Over-engineering 
 
 Read [the to-tickets skill](../to-tickets/SKILL.md) and follow it on this spec (or the user can
 run `/to-tickets` themselves). The tickets together deliver the whole chosen version; slices set the
-order, they don't push the hard part to a "later" nobody scheduled. The ticket count is
-itself a gut check: if it feels like too many, go back to step 3 before publishing them.
+order, they don't push the hard part to a "later" nobody scheduled. If it feels like too many
+tickets, go back to step 3 before publishing them.
+
+More than a few tickets? Title the first one `Proof: …` and have it block the rest: the simplest
+version that could work (often one script or one agent call), run on a real example and compared
+with what's used today.
 
 ## 5. Hand off
 

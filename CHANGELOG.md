@@ -14,6 +14,13 @@ All notable changes to keystone are recorded here.
 
 ### Changed
 
+- **Review findings must matter, not just be possible.** Outside safety boundaries and data loss, a
+  reviewer's blocker or should-fix about behavior now names who hits it in real use and what it
+  costs them. Being reproducible alone no longer forces a fix, and guards for cases nobody can show
+  happening go to the user to decide.
+- **Bigger builds prove themselves first.** When `/spec` produces more than a few tickets, the first
+  is the simplest version that could work, run on a real example and compared with what's used
+  today. `/implement` stops there and asks whether the rest is still needed.
 - **`/setup` checks agent readiness.** It finds and tries the repo's fastest test, typecheck, and lint
   commands, works out how a change can be checked end to end (pointing to Claude Code's built-in
   `/verify`), and reports write-capable tools with no permission rule.

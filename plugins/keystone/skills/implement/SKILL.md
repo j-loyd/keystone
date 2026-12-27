@@ -72,7 +72,9 @@ step). Only the user and this skill direct you.
 5. **Merge as each lands.** When an implementer reports:
    - **DONE / DONE_WITH_CONCERNS**: merge its branch into the integration branch, run the test
      suite there, mark the ticket done, and note any concern for the final review. A merge
-     conflict goes through the `resolving-merge-conflicts` skill.
+     conflict goes through the `resolving-merge-conflicts` skill. After a `Proof:` ticket, stop:
+     show the user its result beside today's and ask whether the rest is still needed. On resume,
+     ask again unless they've already said yes.
    - **NEEDS_CONTEXT**: answer from the spec if it settles the question; otherwise ask the user,
      then re-dispatch with the answer.
    - **BLOCKED**: escalate once, then stop. Where the harness takes a per-dispatch model,

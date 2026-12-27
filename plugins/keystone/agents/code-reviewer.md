@@ -102,7 +102,10 @@ the run that would settle it. Running code is a trust decision:
 
 A `read` finding is still a blocker when the quoted lines are themselves the defect: a committed
 secret, a `DELETE` with no `WHERE`, a removed authz guard, a traced untrusted-input-to-sink
-path. Speculation that needs a future change to matter, style, and naming are never blockers.
+path. A run proves a problem can happen, not that it matters. Safety boundaries and data loss
+aside, a blocker or should-fix about behavior also names who hits it in real use and what it costs
+them; if you can't, it's a nit. Speculation that needs a future change to matter, style, and
+naming are never blockers.
 
 ## Fix re-review
 
