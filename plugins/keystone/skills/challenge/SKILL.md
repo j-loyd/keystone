@@ -1,6 +1,6 @@
 ---
 name: challenge
-description: Use to stress-test a finished doc — a spec, plan, PRD, or ADR — before building from it, and when the user says "challenge this" or "attack the assumptions". A reviewer with zero authorship memory (ideally a different model) enumerates and attacks the doc's assumptions AND challenges whether its chosen approach is the simplest/most-scalable/least-reinventing one, then reconciles the findings back into the doc. The independent second opinion self-review structurally can't give.
+description: Use to stress-test a finished doc — a spec, plan, PRD, or ADR — before building from it, and when the user says "challenge this" or "attack the assumptions". A fresh reviewer enumerates and attacks the doc's assumptions AND challenges whether its chosen approach is the simplest/most-scalable/least-reinventing one, then reconciles the findings back into the doc. The independent second opinion self-review structurally can't give.
 ---
 
 # Challenge — adversarial review of a doc

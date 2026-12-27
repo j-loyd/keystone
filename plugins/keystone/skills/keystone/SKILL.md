@@ -22,8 +22,8 @@ working on, what git shows as open, and what just happened.
    between them.
 3. **If nothing fits, say so.** Name what does: a Claude Code built-in (`/review`,
    `/code-review`, `/simplify`) or just asking for it. Don't stretch a skill to fit.
-4. **Stop.** You can't start a user-only skill: tell the user what to type. A model-invocable one
-   you can run if they say go.
+4. **Stop.** You can't start a user-only skill: tell the user what to type. Any other you can run
+   if they say go.
 
 Given "list", show every skill with its one-line purpose, user-only ones first, and stop.
 

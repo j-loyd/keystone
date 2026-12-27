@@ -14,6 +14,12 @@ All notable changes to keystone are recorded here.
 
 ### Changed
 
+- **Keystone offers the big steps instead of waiting for you to remember them.** `/spec`,
+  `/clearance`, `/implement`, and `/preflight` used to run only when typed. Now the agent offers one,
+  once, when it fits (`/preflight` before a pull or merge request, for example) and is told to wait
+  for your yes. `grilling` is offered when a plan leaves choices open that would change what gets
+  built. `/preflight` no longer pre-approves shell commands or edits, so you may see more permission
+  prompts.
 - **Review findings must matter, not just be possible.** Outside safety boundaries and data loss, a
   reviewer's blocker or should-fix about behavior now names who hits it in real use and what it
   costs them. Being reproducible alone no longer forces a fix, and guards for cases nobody can show

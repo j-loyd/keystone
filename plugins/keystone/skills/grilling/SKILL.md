@@ -1,7 +1,10 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, uses any 'grill' trigger phrases, wants to be quizzed on a plan, or have an approach challenged against decisions already recorded in ADRs and the glossary, updating those docs as you settle things, or asks for an outcome doc.
+description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, uses any 'grill' trigger phrases, wants to be quizzed on a plan, or have an approach challenged against decisions already recorded in ADRs and the glossary, updating those docs as you settle things, or asks for an outcome doc. Offer it, once, when their plan leaves choices open that would change what gets built.
 ---
+
+**Didn't come from the user? Ask first.** If they didn't ask to be grilled, offer it once, in one
+sentence that names the open choice that matters most, and wait for a yes. "Just build it" is a no.
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 

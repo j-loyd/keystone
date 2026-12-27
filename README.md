@@ -24,9 +24,9 @@ Design is intentionally **out of scope** — the `impeccable` suite stays a sepa
 
 ```
 plugins/keystone/
-├── skills/      27 skills: 16 model-invocable (verification + agent/loop design + domain language + security +
-│                challenge/audit + git + wrap/pickup) and 11 user-only (keystone, spec, clearance, to-tickets, implement, setup, preflight,
-│                cso, handoff, guard, correct — no context cost until you run them)
+├── skills/      27 skills: 16 that start on their own (verification + agent/loop design + domain language + security +
+│                challenge/audit + git + wrap/pickup), 4 ask-first (spec, clearance, implement, preflight) and
+│                7 user-only (keystone, to-tickets, setup, cso, handoff, guard, correct — no context cost until you run them)
 ├── agents/      the crew: implementer · code-reviewer · security-reviewer
 ├── hooks/       instincts.js · guard.js (+ guard-state.js, patch-paths.js) · scan.js · notify.js · learnings.js + hooks.json
 └── templates/   handoffs/README.md (the continuity index seed)
@@ -36,7 +36,10 @@ templates/       INSTINCTS.md · MEMORY.md · GLOSSARY.md · adr/
 ### Slash commands
 
 Every workflow is a skill (there is no `commands/` directory since 1.0). The user-only ones load
-nothing into context until you type them; the model can't start them on its own.
+nothing into context until you type them; the model can't start them on its own. The ask-first ones
+(`/spec`, `/clearance`, `/implement`, `/preflight`) are offered when they fit, and the skill tells
+the model to wait for your yes. That's an instruction, not a lock. `grilling` is offered the same
+way when a plan leaves big choices open.
 
 | Group       | Skills                                                                                                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
