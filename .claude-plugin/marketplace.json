@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "keystone",
-      "description": "The keystone plugin: skills (auto-invoked discipline and domain-language, plus user-only workflows like /spec, /implement, /qa, /preflight, /cso, /guard) and the instincts/guard/scan/notify/learnings harness hooks.",
+      "description": "The keystone plugin: skills (auto-invoked discipline and domain-language, plus user-only workflows like /spec, /implement, /preflight, /cso, /guard) and the instincts/guard/scan/notify/learnings harness hooks.",
       "source": "./plugins/keystone",
       "strict": false
     },

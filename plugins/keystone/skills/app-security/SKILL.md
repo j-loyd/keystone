@@ -1,6 +1,6 @@
 ---
 name: app-security
-description: Review code you wrote for exploitable vulnerabilities by tracing untrusted input to dangerous sinks. Use when adding auth, handling user input or file uploads, creating endpoints, working with secrets or payments, and when the user asks "is this secure" or "security review this". Anchored to OWASP Top 10 (2025). Scope boundary — this reviews source code; use the Aikido tools for dependency and CVE scanning, api-security for endpoint authz depth, and llm-security for anything agent- or model-facing.
+description: Review code you wrote for exploitable vulnerabilities by tracing untrusted input to dangerous sinks. Use when adding auth, handling user input or file uploads, creating endpoints, working with secrets or payments, and when the user asks "is this secure". Also after a bug fix has landed, to sweep every other spot for more instances of the same bug, issue, or pattern. Reviews source code; use Aikido for dependency and CVE scanning, api-security for endpoint authz depth, llm-security for anything agent- or model-facing.
 ---
 
 # Security Review
@@ -55,6 +55,9 @@ for. When dispatching this review to a subagent, state the authorization context
 (defensive audit of code the user owns/operates); if a pass is declined anyway, re-frame or
 re-run it one model tier down — and never let a declined pass masquerade as "no findings":
 report it as NOT RUN.
+
+**Hunt the variants.** One confirmed finding is rarely alone. Before closing it, follow
+[variant-analysis.md](./variant-analysis.md) to find every other instance of the same mistake.
 
 ## OWASP Top 10 : 2025 — the map
 

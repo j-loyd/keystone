@@ -1,6 +1,6 @@
 ---
 name: designing-agent-systems
-description: Decide the shape of anything agent-shaped before building it — LLM tool loops, subagent dispatch, orchestration topology, HITL gates, effort and budget. Use when the user says "should I use an agent", "one agent or many", or "orchestrator", or when agent code is about to be written with no design note. Harness-neutral doctrine — load it early, before code and before plans.
+description: Decide the shape of anything agent-shaped before building it — LLM tool loops, subagent dispatch, orchestration topology, HITL gates, effort and budget, and long-running or scheduled loops that outlive one context window or span multiple sessions. Use when the user says "should I use an agent", "one agent or many", "orchestrator", "run this overnight", "keep going until it's done", or when agent code is about to be written with no design note. Load it early, before code and plans.
 ---
 
 # Designing Agent Systems
@@ -113,7 +113,7 @@ decide each one. For each layer, decide something or consciously default it:
 2. **Context & memory** — curate the smallest high-signal set. Quality decays with raw length
    (context rot) even before the window fills; fresh-context workers and periodic resets are
    structural fixes, not just cost tricks. Durable state lives in files the agent reads at
-   start and writes at end (`long-running-agents` owns the loop-side discipline).
+   start and writes at end ([long-running.md](long-running.md) owns the loop-side discipline).
 3. **Verification** — the bottleneck is verifying, not generating. Verification runs _during_
    execution (fail fast), structurally separated from generation (fresh context; different
    model where stakes warrant), against **binary, machine-checkable criteria** where possible.
@@ -205,7 +205,7 @@ larger lever than model choice, and unlike a tier change it carries no quality r
 Harness workarounds encode assumptions about _today's_ model, and they go stale as models
 improve — yesterday's necessary crutch is tomorrow's overhead that slows the run and hides
 capability. Every workaround gets a marker with a **ceiling and an upgrade trigger** (the
-`keystone: <ceiling>, <upgrade trigger>` convention `/debt` harvests), e.g.
+`keystone: <ceiling>, <upgrade trigger>` convention, which `audit` lists), e.g.
 `keystone: retry-parse shim for malformed JSON; remove when provider structured outputs cover
 this call`. On every model migration, re-run the deletion test over the scaffolding before
 re-tuning it.
@@ -274,7 +274,7 @@ One or many? [if many: what independent threads, what each seat earns]
 Over-engineering check: [what was cut from this design and why what's left survives the deletion test]
 
 ## Topology & loop
-Shape: [from the vocabulary above]  ·  Loop mode: [if long-running — see long-running-agents]
+Shape: [from the vocabulary above]  ·  Loop mode: [if long-running — see long-running.md]
 
 ## Per-agent scoping
 Objective / Output format / Tools + guidance / Boundaries / Work budget (tool calls, tokens)
@@ -317,6 +317,6 @@ Seed tasks · rubric · end-state assertions
 ## Integration
 
 - Before `/spec` (user-run): the design note feeds the spec.
-- `long-running-agents` — loop modes, iteration contract, stuck detection, budget enforcement.
+- [long-running.md](long-running.md) — read it for any run that outlives one context window: loop modes, iteration contract, stuck detection, budget enforcement.
 - `llm-security` — the agent attack surface (prompt injection, tool trust, excessive agency).
 - `challenge` — stress-test the design note itself before building from it.

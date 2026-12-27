@@ -1,14 +1,9 @@
----
-name: long-running-agents
-description: Use when designing or reviewing agent work that outlives one context window or one sitting — overnight/autonomous runs, recurring or scheduled agents, "keep going until it's done" loops, or any run needing budget ceilings and stuck-loop detection. Trigger on continuous loops, cron/scheduled agents, self-pacing runs, or a build that spans multiple sessions and must keep state (progress, failures, budget) between them.
----
-
 # Long-Running Agents — loop engineering
 
 Design the loop, not just the prompt. An agent is a model plus a harness, and on long-horizon
 work the harness — what state persists, when the loop stops, what counts as done — decides the
 outcome more than prompt wording does. Generation is cheap now; **verification and continuity
-are the bottlenecks**, and this skill owns both for runs that outlive a single context window.
+are the bottlenecks**, and this file owns both for runs that outlive a single context window.
 
 **Start with the simplest loop that works.** Most tasks need no loop machinery at all — a
 single session with a plan beats a scaffold. Reach for this skill when the work genuinely
@@ -163,6 +158,6 @@ agent degrades one run rather than the whole budget.
 - `/handoff` + `/pickup` — the session-boundary handoff this skill's progress file feeds.
 - `llm-security` — denial-of-wallet and unbounded consumption as an abuse class, when the
   runaway burn is adversarial rather than accidental.
-- `designing-agent-systems` — tier ladder, effort control, and the cache/prefix economics of
+- [SKILL.md](SKILL.md) — tier ladder, effort control, and the cache/prefix economics of
   the loop this skill schedules.
 - `verification-before-completion` — the done-means-verified bar each iteration must clear.

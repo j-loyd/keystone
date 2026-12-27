@@ -92,7 +92,7 @@ When you hand off, keystone's rules still apply on top of it:
 6. **STRIDE threat model.** For each trust boundary: Spoofing, Tampering, Repudiation,
    Information disclosure, Denial of service, Elevation of privilege. Note which are
    mitigated and which are open.
-7. **Variant analysis.** For each confirmed finding, apply the `variant-analysis` skill —
+7. **Variant analysis.** For each confirmed finding, follow `app-security`'s [variant-analysis.md](../app-security/variant-analysis.md) —
    hunt the same pattern everywhere else before closing it out. One bug is rarely alone.
 
 ## Output

@@ -134,7 +134,7 @@ authorization check, so the defect is the missing approval, not missing access.
 ### LLM10 Unbounded Consumption
 
 - Cap tokens, request rate, tool calls, and cost per user/session; the enforcement mechanics
-  — per-run ceilings, velocity circuit breakers — live in `long-running-agents`. Prevent
+  — per-run ceilings, velocity circuit breakers — live in `designing-agent-systems`'s [long-running.md](../designing-agent-systems/long-running.md). Prevent
   denial-of-wallet and model-extraction abuse.
 
 ## Multi-agent trust boundaries (orchestrators, workers, teams)

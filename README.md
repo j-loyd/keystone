@@ -10,7 +10,7 @@ capability** across four layers:
   (`/clearance`), outcome docs every step is judged against, and an over-engineering gut check;
   worktrees, verification, review.
 - **Domain language** — a GLOSSARY.md glossary + ADRs, grilling, deep-module design vocabulary.
-- **Explicit workflows** — challenge, qa, cso, investigate, preflight, wrap.
+- **Explicit workflows** — challenge, cso, preflight, wrap.
 - **Harness & judgment** — tiered model routing, security review, and the
   instinct/memory/security-hook harness.
 
@@ -24,9 +24,9 @@ Design is intentionally **out of scope** — the `impeccable` suite stays a sepa
 
 ```
 plugins/keystone/
-├── skills/      36 skills: 20 model-invocable (verification + agent/loop design + domain language + security +
-│                challenge/audit + git + wrap/pickup) and 16 user-only (keystone, spec, clearance, to-tickets, implement, setup, preflight,
-│                qa, cso, investigate, debt, handoff, guard, onboard-codebase, brief, correct — no context cost until you run them)
+├── skills/      27 skills: 16 model-invocable (verification + agent/loop design + domain language + security +
+│                challenge/audit + git + wrap/pickup) and 11 user-only (keystone, spec, clearance, to-tickets, implement, setup, preflight,
+│                cso, handoff, guard, correct — no context cost until you run them)
 ├── agents/      the crew: implementer · code-reviewer · security-reviewer
 ├── hooks/       instincts.js · guard.js (+ guard-state.js, patch-paths.js) · scan.js · notify.js · learnings.js + hooks.json
 └── templates/   handoffs/README.md (the continuity index seed)
@@ -42,9 +42,8 @@ nothing into context until you type them; the model can't start them on its own.
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start       | `/keystone` — not sure which command? It reads every skill's description and recommends one, with what usually comes next. `/keystone list` shows them all |
 | Build       | `/spec` (idea → spec → tickets) · `/clearance` (do we need to build this? retire, reuse, extend, platform, merge, or build the minimum, with evidence) · `/to-tickets` · `/implement` (tickets → integration branch) · `/setup` (tracker + domain docs, once per repo) · `/challenge` (fresh-eyes assumption red-team) |
-| Review & QA | `/qa` · `/cso` · `/investigate` · `/debt` (deferred-shortcut ledger) · `/audit` (whole-repo over-engineering scan) · `/onboard-codebase` |
+| Review & QA | `/cso` · `/audit` (whole-repo over-engineering scan, plus the deferred-shortcut markers) |
 | Ship        | `/preflight` (never auto-commits; dispatches adversarial `code-reviewer` agents, two in parallel for high-risk changes, then judges their findings itself; pins the result to the exact staged tree and re-reviews every fix). Named so it doesn't collide with Claude Code's built-in `/ship`, which commits, pushes, and opens a PR |
-| Communicate | `/brief` — turn a spec, PR, or the session's work into a one-page plain-English brief for a business reader, leading with what you need from them (approve, choose, or FYI) |
 | Continuity  | `/handoff` (resume note, mid-task) · `/pickup` (resume) — the blessed `/handoff` → `/clear` → `/pickup` flow                                   |
 | Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. · `/correct` — turn a mistake agents keep repeating into a check that makes it impossible (structure → types → lint → test, prose last), proven to fail on a real past instance |
 | Safety      | `/guard` — see below                                                                                                                            |
@@ -100,10 +99,9 @@ nothing into context until you type them; the model can't start them on its own.
   your own agent systems, live in `designing-agent-systems`. Codex setup is under
   [Model tiers on Codex](#model-tiers-on-codex).
 - **Agent & loop design (first-class)** — `designing-agent-systems` (the design rubric +
-  note before any agent code), and `long-running-agents` (iteration contract, stuck
+  note before any agent code), with a long-running reference (iteration contract, stuck
   detection, budget enforcement on top of the harness's `/goal` / `/loop` / `/schedule`) —
   harness-neutral and model-agnostic.
-- **Chrome MCP** — `/qa` drives the Claude in Chrome MCP tools, no browse daemon.
 - **Security (first-class)** — three skills: `app-security` (OWASP 2025, source→sink
   methodology), `api-security` (full OWASP API Top 10:2023 — REST/GraphQL/webhooks), and
   `llm-security` (OWASP LLM Top 10:2025); the `security-reviewer` agent (traces +
@@ -130,14 +128,9 @@ nothing into context until you type them; the model can't start them on its own.
   `.git/keystone/lessons.md` (inside the git dir, which git never commits, so client repos
   stay clean), shared by every worktree. A clone can't put a file there, so a cloned repo can't
   plant lessons. `KEYSTONE_LEARNINGS_DIR` keeps the old out-of-repo layout.
-- **Durable codebase map** — `onboard-codebase` (brownfield) writes a committed
-  `docs/codebase/` map (stack, architecture, structure, conventions, integrations, testing,
-  concerns) via parallel mappers (optionally backed by a code-graph index), so a repo's shape
-  is captured once instead of re-derived every session.
 - **Named rigor techniques** — verification has a test-quality audit + wired/stub ladder (a
-  green suite that proves nothing won't pass); `/investigate` states what it expects to see
-  before each check and escalates to an architecture question after three failed fixes; `/spec`
-  runs a need check, a package-legitimacy check, and an over-engineering gut check; `challenge` applies a
+  green suite that proves nothing won't pass); the implementer
+  stops and questions the architecture after three failed fixes; `/spec` runs a need check, a package-legitimacy check, and an over-engineering gut check; `challenge` applies a
   pre-mortem, an assumption ledger, and a survivability score.
 - **A crew of three agents** — `/implement` dispatches the `implementer` (the only one who
   edits code, failing test first) per ticket, then the `code-reviewer` (two in parallel for
@@ -194,7 +187,7 @@ so lift the freeze for the run or pick a git-ignored directory inside the repo.
 ### Trail of Bits
 
 keystone owns the **judgment layer** — stack-tuned + LLM security knowledge
-(`app-security`, `api-security`, `llm-security`, `variant-analysis`) and the integration
+(`app-security` with its variant hunt, `api-security`, `llm-security`) and the integration
 glue (`/cso`, `security-reviewer`, `scan.js`). It deliberately does **not** ship thin
 wrappers around external scanners. For the **tool-heavy / deep-research layer**, install
 Trail of Bits' maintained skills (CC-BY-SA-4.0 — installed alongside, not vendored, so
@@ -213,7 +206,7 @@ How they fit together:
 
 - `/cso` and `app-security` call into ToB's `static-analysis` + `supply-chain-risk-auditor`
   for the automated sweep; keystone does the stack-specific manual depth.
-- `variant-analysis` (keystone) → hand off to ToB's `semgrep-rule-creator` to make a finding permanent.
+- `app-security`'s variant analysis → hand off to ToB's `semgrep-rule-creator` to make a finding permanent.
 - ToB's `differential-review` is the deep security diff pass; keystone's `code-reviewer` agent
   already carries the same _methodology_ for everyday reviews.
 - ToB's `agentic-actions-auditor` complements keystone's `llm-security` agent-action audit.

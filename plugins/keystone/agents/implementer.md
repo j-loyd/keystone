@@ -51,7 +51,7 @@ need one, report `NEEDS_CONTEXT` with the conflict instead of choosing.
    - A deliberate shortcut with a known ceiling (a stub, a hardcode) gets a comment
      `keystone: <ceiling>, <upgrade trigger>` —
      e.g. `# keystone: in-memory dict, fine under ~1k entries; swap for Redis when this runs
-     multi-process.` `/debt` harvests these into a ledger. Always name the trigger: a marker
+     multi-process.` `audit` lists these. Always name the trigger: a marker
      with no trigger is the kind that silently becomes permanent.
    - A load-bearing claim about a third-party API (a signature, a parameter, a default) gets
      checked against the docs for the version the manifest resolves. If you can't confirm it,

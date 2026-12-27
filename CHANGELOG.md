@@ -4,6 +4,14 @@ All notable changes to keystone are recorded here.
 
 ## [Unreleased]
 
+### Removed
+
+- **Nine skills fewer, 36 to 27, cut by real usage.** Gone: `/qa`, `/investigate`, `/debt`, `/brief`,
+  `/onboard-codebase`, and `improve-codebase-architecture`. `audit` now lists deferred-shortcut
+  markers. Merged as reference files that load only when needed: `grill-with-docs` into `grilling`
+  (docs mode), `long-running-agents` into `designing-agent-systems`, and `variant-analysis` into
+  `app-security`.
+
 ### Changed
 
 - **`/spec` looks past the obvious version before narrowing.** After the interview it shows what

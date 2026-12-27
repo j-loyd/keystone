@@ -1,13 +1,8 @@
----
-name: variant-analysis
-description: After finding one bug or vulnerability, systematically find every other instance of the same pattern across the codebase. Use immediately after any bug fix, security finding, or code-review issue — before closing it out — and when asked to "find similar issues", "check if this happens elsewhere", or harden against a class of bug.
----
-
 # Variant Analysis
 
 One bug is rarely alone. The same mistake was probably made elsewhere — by the same author,
 copy-pasted, or from a shared misunderstanding. **A fix isn't done until you've hunted the
-variants.** (Methodology inspired by Trail of Bits' `variant-analysis`; written original.)
+variants.** (Methodology inspired by Trail of Bits; written original.)
 
 ## When to run
 

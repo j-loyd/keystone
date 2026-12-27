@@ -35,10 +35,8 @@ The order the descriptions don't carry (illustrative, not a script):
   itself and ends in tickets), `/implement`, `/preflight`. `/clearance` alone answers only
   "do we need this?".
 - **A doc to build from:** `/challenge` before `/spec` or `/implement` trusts it.
-- **Something broke:** `/investigate`, then the fix, then `/preflight`.
+- **Something broke:** just ask for the root cause and a fix with a regression test, then `/preflight`.
 - **Stopping mid-task:** `/handoff`, then `/clear`, then `/pickup` in the fresh session.
 - **Done for now:** `/wrap`. A mistake agents keep repeating goes to `/correct`; if it was
   only ever corrected in chat, `/wrap` it first so `/correct` can find it.
-- **Repo health:** `/audit` (over-engineering), `/cso` (security), `/debt` (deferred shortcuts),
-  `/onboard-codebase` (a repo you don't know yet).
-- **Telling someone non-technical:** `/brief`.
+- **Repo health:** `/audit` (over-engineering and deferred shortcuts), `/cso` (security).

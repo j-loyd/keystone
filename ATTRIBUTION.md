@@ -54,6 +54,12 @@ and changelog rules now live in `/preflight`), the `simplifying-code` skill and 
 `verification-before-completion`), the `planner` and `qa` agents (the `/qa` browser-testing command stays), and the `/context-budget`, `/pause`,
 `/research-notes`, and `/challenge` commands (`/challenge` is now the `challenge` skill).
 
+**After 1.0.5:** `qa`, `investigate`, `debt`, `brief`, `onboard-codebase`, and
+`improve-codebase-architecture` were removed as unused; the shortcut-marker scan from `debt` lives on
+in `audit`. Three skills became reference files with their provenance unchanged: `grill-with-docs` →
+`grilling/docs-mode.md`, `long-running-agents` → `designing-agent-systems/long-running.md`, and
+`variant-analysis` → `app-security/variant-analysis.md`. The rows above keep the original names.
+
 ### Methodology inspiration (no code or content copied)
 
 Several capabilities reimplement **methodology** (ideas/facts, which are not copyrightable) in
