@@ -44,7 +44,7 @@ const BUILTIN_COMMANDS = new Set([
   "config", "context", "cost", "doctor", "exit", "export", "feedback", "goal", "help",
   "hooks", "init", "insights", "login", "logout", "loop", "mcp", "memory", "model",
   "permissions", "plan", "plugin", "pr-comments", "release-notes", "resume", "review",
-  "rewind", "sandbox", "schedule", "security-review", "ship", "simplify", "skills", "status",
+  "rewind", "run-skill-generator", "sandbox", "schedule", "security-review", "ship", "simplify", "skills", "status",
   "statusline", "steward", "tasks", "terminal-setup", "todos", "usage", "verify",
 ]);
 

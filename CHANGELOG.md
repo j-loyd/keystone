@@ -14,6 +14,9 @@ All notable changes to keystone are recorded here.
 
 ### Changed
 
+- **`/setup` checks agent readiness.** It finds and tries the repo's fastest test, typecheck, and lint
+  commands, works out how a change can be checked end to end (pointing to Claude Code's built-in
+  `/verify`), and reports write-capable tools with no permission rule.
 - **`/spec` looks past the obvious version before narrowing.** After the interview it shows what
   the ask settles for, the full version if effort weren't the limit, the expert move nobody asked
   for, what's missing, and what outside the agent's own report would prove it worked. You choose.

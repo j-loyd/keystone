@@ -68,6 +68,9 @@ original wording — no text or code was copied from these sources:
 - **`be-ambitious`** (from a prompt shared by Felix Rieseberg) and an anonymous community post on
   ambitious prompting: the unasked-for expert move, starting from raw material, an outside check,
   and ignoring human-team phasing, in `/spec`'s "Look past the obvious version" step.
+- **claude-ready** ([`shifulegend/claude-ready`](https://github.com/shifulegend/claude-ready), MIT): recording the
+  fastest check commands and the end-to-end surface, flagging unguarded write tools, and naming
+  what cloud sessions don't load, in `/setup`'s agent-readiness section.
 - **Trail of Bits** ([`trailofbits/skills`](https://github.com/trailofbits/skills), **CC-BY-SA-4.0**):
   the differential-review discipline in the `code-reviewer` agent + `security-reviewer`, the `variant-analysis`
   skill, and the agent-action audit in `llm-security`. Their CC-BY-SA text was deliberately **not**
