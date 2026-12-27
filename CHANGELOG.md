@@ -2,6 +2,16 @@
 
 All notable changes to keystone are recorded here.
 
+## [Unreleased]
+
+### Changed
+
+- **`/spec` looks past the obvious version before narrowing.** After the interview it shows what
+  the ask settles for, the full version if effort weren't the limit, the expert move nobody asked
+  for, what's missing, and what outside the agent's own report would prove it worked. You choose.
+  The need check and the gut check then cut machinery, not the result you chose. Small,
+  well-specified changes skip it.
+
 ## [1.0.5] — 2026-11-24
 
 ### Added

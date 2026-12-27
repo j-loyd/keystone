@@ -1,6 +1,6 @@
 ---
 name: spec
-description: The single entry point for building a feature — interview if fuzzy, check whether it needs building at all (/clearance), write the spec against the outcome doc's tests with a cheapest-path section and an over-engineering gut check, break it into tickets, then hand off to /implement. Use when the user runs /spec with an idea, a problem, or a path to a draft.
+description: The single entry point for building a feature — interview if fuzzy, look past the obvious version, check whether it needs building at all (/clearance), write the spec against the outcome doc's tests with a cheapest-path section and an over-engineering gut check, break it into tickets, then hand off to /implement. Use when the user runs /spec with an idea, a problem, or a path to a draft.
 disable-model-invocation: true
 ---
 
@@ -8,8 +8,9 @@ disable-model-invocation: true
 
 Drive one feature from idea to implementable tickets: **$ARGUMENTS**
 
-Five steps and a need check. **Pause for the user's OK between steps**; each one ends with a short summary and a
-question like "Ready to write the spec?" Never run ahead into the next step on silence.
+Five steps, plus an ambition check and a need check. **Pause for the user's OK between steps**;
+each one ends with a short summary and a question like "Ready to write the spec?" Never run ahead
+into the next step on silence.
 
 ## 0. Where the spec lives
 
@@ -32,7 +33,7 @@ skill's outcome mode once, then carry on without it.
 
 ## 1. Understand it (grill if fuzzy)
 
-If the request is already crisp, say so and skip to step 1.5.
+If the request is already crisp, say so and skip to step 1.25.
 
 **If the project is already underway**, do a blind-spot pass before asking anything:
 
@@ -47,13 +48,39 @@ Then load the `grilling` skill (and `domain-modeling` when terms are moving) and
 the frontier is empty. **Write each answer into the draft under `## Interview log` as it
 arrives**, not at the end, so a compaction mid-interview loses nothing.
 
+## 1.25. Look past the obvious version
+
+People ask for what they already know how to build, and plans inherit the limits of the process
+they replace. Before the ask hardens, show the user what is possible now. A fix or a small,
+well-specified change is already at the right bar: say so in one line and move on.
+
+Start from the raw material (the real data, the code, the way the work gets done today), not a
+summary of it. Then give the user, briefly:
+
+- **As asked**: what the request, as worded, will produce, and what it settles for.
+- **Full version**: the end state you'd build if effort weren't the limit. Ignore how long a human
+  team would take and how they'd phase it. Ask which steps, handoffs, or screens exist only
+  because of old limits. Same users and same outcome, a much better result; a longer feature list
+  is not ambition.
+- **The expert move**: the one or two things a top practitioner would do here that nobody asked for.
+- **What's missing**: the data, access, or decisions the full version needs. Ask for those before
+  shrinking it.
+- **Proof**: what, other than the agent's own report, would show it worked. Measure the baseline
+  before naming a target; never invent a number.
+
+Recommend one and let the user choose: as asked, the full version, or a mix. Record the choice and
+its proof in the draft under `## Ambition`; what they turned down goes in Out of Scope. The outcome
+doc's anti-goals still hold, and ambition never buys out a guard (security, data-loss handling,
+validation, accessibility, data completeness).
+
 ## 1.5. Do we need to build it?
 
 Before any solution is written, run the ladder in [the clearance skill](../clearance/SKILL.md) on
-the request, in a fresh subagent with paths only (the draft, the outcome doc, the repo's rules
-and inventory), never your own leanings; without subagents, run it inline and say it's
+the version the user chose, in a fresh subagent with paths only (the draft, the outcome doc, the
+repo's rules and inventory), never your own leanings; without subagents, run it inline and say it's
 self-graded. RETIRE or MERGE ends the spec here unless the user overrides. Otherwise the Solution
-starts from the rung it took.
+starts from the rung it took. The ladder picks the cheapest way to reach the chosen result; if a
+rung would deliver less than that, put the trade to the user instead of quietly shrinking it.
 
 ## 2. Write the spec
 
@@ -73,6 +100,11 @@ The problem the user is facing, from the user's perspective.
 ## Solution
 
 The solution, from the user's perspective.
+
+## Ambition
+
+The version chosen in step 1.25, why, and the proof that will show it worked. Omit when the ask was
+already at the right bar.
 
 ## User Stories
 
@@ -134,21 +166,23 @@ configured equivalent).
 Before any tickets, answer each question in one line under `## Over-engineering Gut Check`, and
 **cut whatever fails** from the spec (say what you cut):
 
-1. Is every piece needed for _this_ problem, now? Anything speculative goes.
+1. Is every piece needed for the chosen version, now? Anything speculative goes.
 2. **Deletion test** on each new module or abstraction: delete it in your head. Does complexity
    vanish (cut it) or reappear across callers (keep it)?
 3. Is this the fewest seams possible, ideally one?
 4. Does the cheapest path still hold now that the spec is written? If the Solution landed on a
    costlier rung than step 1.5 took, say why.
-5. What's the simplest version that works? Is the spec bigger than that? If so, why?
+5. What's the simplest build that delivers the chosen version? Is the spec bigger than that? If so,
+   why? Cut machinery here, not the result the user chose.
 6. Bigger than a few tickets? Offer `/challenge` on the spec for a fresh-context attack on its
    assumptions before building.
 
 ## 4. Break it into tickets
 
 Read [the to-tickets skill](../to-tickets/SKILL.md) and follow it on this spec (or the user can
-run `/to-tickets` themselves). The ticket count is itself a gut check: if it feels like too many,
-go back to step 3 before publishing them.
+run `/to-tickets` themselves). The tickets together deliver the whole chosen version; slices set the
+order, they don't push the hard part to a "later" nobody scheduled. The ticket count is
+itself a gut check: if it feels like too many, go back to step 3 before publishing them.
 
 ## 5. Hand off
 

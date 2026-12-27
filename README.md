@@ -67,6 +67,8 @@ nothing into context until you type them; the model can't start them on its own.
    as they arrive, so a compaction loses nothing). On a project already underway it first reads
    the docs and history, then opens with contradicting decisions and never-decided areas. It also
    finds the initiative's outcome doc (`docs/outcomes/`), or offers to write one through grilling.
+   - **Look past the obvious version** — shows what the ask settles for, the full version if effort
+     weren't the limit, what it would need, and how you'd prove it worked. You pick; small fixes skip it.
    - **Do we need to build it?** — before any solution, a fresh subagent walks the `/clearance`
      ladder: retire, reuse, extend, a platform built-in, merge with other work, or build the
      minimum, each verdict backed by evidence. Retire or merge ends the spec there.
