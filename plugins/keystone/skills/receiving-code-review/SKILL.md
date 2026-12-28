@@ -89,14 +89,15 @@ one bucket:
 
 **The floor.** You are often the session that wrote the change, so some findings start in Act
 on and leave it only with a counter-trace you show (the repro re-run and passing, the call path
-that can't reach it) or the user's written acceptance: a code reviewer's blocker, or its
-`proven` or safety-boundary should-fix; a security reviewer's critical or high (its medium is
+that can't reach it) or the user's written acceptance: a code reviewer's blocker, its
+safety-boundary or data-loss should-fix, or a `proven` should-fix that names who hits it in real
+use and what it costs them; a security reviewer's critical or high (its medium is
 above the floor); a failed routed-checklist item; and a failed outcome decision test. Hardening and needs-validation
 lists aren't findings for the floor.
 
 Above the floor, filter the usual false positives. *Nitpick gravity*: a review of only nits means
 the code is probably fine, so say so. *Hypotheticals*: trace the call site before accepting "what
-if this is null". *"I'd have done it differently"*: not a finding without a concrete problem.
+if this is null"; a new guard for a case nobody can show real use reaching goes to Consider. *"I'd have done it differently"*: not a finding without a concrete problem.
 *Missing context*: a pattern the codebase uses throughout, a constraint you know about. A real
 problem in code the change neither causes nor worsens goes to Noted, not Dismissed. Don't dismiss a security or correctness
 finding because it's uncomfortable, and say so when reviewers disagree. A long Act on list is a
@@ -180,14 +181,6 @@ Push back when:
 - Review items answered in prose while the code stays exactly as it was
 - A reviewer's question about *why* the code is that way, answered by editing the code
 - The same class of comment returning across review rounds because only instances were fixed
-
-## The Bottom Line
-
-**External feedback = suggestions to evaluate, not orders to follow.**
-
-Verify. Question. Then implement.
-
-No performative agreement. Technical rigor always.
 
 ## Going deeper
 

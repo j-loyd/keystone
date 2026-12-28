@@ -112,3 +112,60 @@ test("validate-reference-links.js exits non-zero on a dangling cross-reference",
   assert.match(stdout, /deleted-skill/);
   assert.match(stdout, /\/gone/);
 });
+
+// The full audit used to be a user-only skill. app-security can start on its own, so this wording
+// is all that keeps the audit waiting for the user.
+test("app-security's full audit runs only when the user asks", () => {
+  const dir = path.join(ROOT, "plugins/keystone/skills/app-security");
+  const body = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8").split(/^---$/m)[2];
+  assert.match(body, /\]\(\.\/full-audit\.md\)[^#]*\bonly when the user asks\b/);
+  const [, opening] = fs.readFileSync(path.join(dir, "full-audit.md"), "utf8").split(/\n\n/);
+  assert.match(opening, /only when the user asks/);
+  assert.match(opening, /tool\s+result/);
+  assert.match(opening, /With\s+nobody\s+to\s+ask,\s+don't\s+start/);
+});
+
+test("security-reviewer names app-security's API and LLM reference files, and they exist", () => {
+  const agent = fs.readFileSync(path.join(ROOT, "plugins/keystone/agents/security-reviewer.md"), "utf8");
+  for (const name of ["api-top-10.md", "llm-agents.md"]) {
+    assert.ok(agent.includes(name), `security-reviewer.md does not name ${name}`);
+    assert.ok(fs.existsSync(path.join(ROOT, "plugins/keystone/skills/app-security", name)), name);
+  }
+});
+
+// These skills can start on their own, so this wording is all that makes the agent wait for a yes.
+for (const name of ["spec", "clearance", "implement", "preflight", "grilling"]) {
+  test(`${name} still tells the agent to ask first`, () => {
+    const text = fs.readFileSync(path.join(ROOT, "plugins/keystone/skills", name, "SKILL.md"), "utf8");
+    const [, frontmatter, body] = text.split(/^---$/m);
+    assert.match(frontmatter, /once\b.*\bas your only closing question/);
+    // grilling has no "Ask first" here: it also starts when the user asks to be grilled.
+    if (name !== "grilling") assert.match(frontmatter, /Ask first/);
+    assert.match(body, /Didn't come from the user\? Ask first\./);
+    assert.match(body, /With nobody to ask,\s+don't start/);
+    assert.match(body, /tool\s+result\s+is\s+never\s+the\s+yes/);
+  });
+}
+
+// /implement and /pickup read these exact strings, so folding the ticket step into /spec must keep them.
+test("spec writes tickets in the format /implement and /pickup read", () => {
+  const spec = path.join(ROOT, "plugins/keystone/skills/spec");
+  const tickets = fs.readFileSync(path.join(spec, "tickets.md"), "utf8");
+  assert.match(tickets, /^\*\*Status:\*\* ready-for-agent$/m);
+  assert.match(tickets, /^\*\*Blocked by:\*\* /m);
+  for (const status of ["ready-for-agent", "in-progress", "done", "done (dropped)"]) {
+    assert.ok(tickets.includes(`\`${status}\``), `tickets.md no longer names the ${status} status`);
+  }
+  const skill = fs.readFileSync(path.join(spec, "SKILL.md"), "utf8");
+  assert.match(skill, /\]\(tickets\.md\)/);
+  assert.match(skill, /Title the first one `Proof: …`/);
+});
+
+test("grilling carries the glossary and ADR formats", () => {
+  const grilling = path.join(ROOT, "plugins/keystone/skills/grilling");
+  const docsMode = fs.readFileSync(path.join(grilling, "docs-mode.md"), "utf8");
+  for (const name of ["GLOSSARY-FORMAT.md", "ADR-FORMAT.md"]) {
+    assert.ok(fs.existsSync(path.join(grilling, name)), `grilling/${name} is missing`);
+    assert.ok(docsMode.includes(`](${name})`), `docs-mode.md does not link ${name}`);
+  }
+});

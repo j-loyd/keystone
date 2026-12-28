@@ -12,8 +12,7 @@ apply nothing (that keeps the pass cheap to run and safe to ignore).
 This is the **subtractive** counterpart to two neighbours — know which one you want:
 
 - **The built-in `/simplify`** — diff-scoped, behaviour-preserving _clarity_ (flatten, rename). Not this.
-- **`improve-codebase-architecture`** — whole-repo but _additive_: deepen shallow modules. Its
-  opposite thrust. See **Reconciling with deepening** below — they share one referee.
+- **`codebase-design`** — _additive_: deepen shallow modules. Its opposite thrust. See **Reconciling with deepening** below — they share one referee.
 
 ## Scope: one lens, two ranges
 
@@ -39,7 +38,7 @@ One per finding. Every tag **names the replacement** — a finding without one i
   throw, re-validating a value a private helper was handed by its only in-process caller, a
   default branch for an exhaustive enum. Replacement: let it fail. Name the guarantee that makes
   the check dead. **If the "internal caller" is a separate service, process, or agent, that is a
-  trust boundary, not an internal caller** — `api-security` puts it exactly: an internal caller
+  trust boundary, not an internal caller** — an internal caller
   is an unauthenticated caller with a friendlier name until something verifies it, and it
   forwards whatever a user handed it. Read the two cautions below before applying this tag.
 
@@ -52,6 +51,11 @@ Dependencies the stdlib or platform already ships; single-implementation interfa
 factories with one product; wrappers that only delegate; files exporting one thing;
 dead flags and config; hand-rolled stdlib; retry/cache/abstraction layers around
 something that doesn't need them; defensive scaffolding for impossible states.
+
+**Deliberate shortcuts.** Code marked `keystone: <ceiling>, <upgrade trigger>` is debt someone chose.
+List the markers (`grep -rnE '(#|//|/\*) ?keystone:' .`, skipping dependencies and build output)
+and flag any with no trigger, since those silently become permanent. A feature flag is the same
+kind of debt until the flag and its losing branch are deleted.
 
 Two cautions on the `defend:` tag specifically, because it is the easiest one to get wrong.
 **Trust boundaries are not bloat** — validation of anything crossing one (user input, a network
@@ -88,7 +92,7 @@ net: -180 lines, -1 dep possible.
 ## Boundaries
 
 - **Over-engineering only.** Correctness bugs → the `code-reviewer` agent. Security holes → `app-security`
-  (or suggest the user run `/cso`). Performance → out of scope. Route them; don't fold them in here.
+  (or suggest a full security audit, which waits for the user's yes). Performance → out of scope. Route them; don't fold them in here.
 - **Tests are not bloat.** A smoke test or an `assert`-based self-check is the minimum, not
   excess — never flag it for deletion. (Missing tests are the reviewer's problem, not this pass's.)
 - **Lists, applies nothing.** One-shot. To act on the findings, the user runs the built-in `/simplify`
@@ -96,7 +100,7 @@ net: -180 lines, -1 dep possible.
 
 ## Reconciling with deepening (the call that's easy to get wrong)
 
-`improve-codebase-architecture` will sometimes _add_ an abstraction (consolidate scattered
+`codebase-design` will sometimes _add_ an abstraction (consolidate scattered
 logic into one deep module); this skill _removes_ them. They only collide on one thing — a
 module with a single current caller — and the **deletion test** is the shared referee:
 

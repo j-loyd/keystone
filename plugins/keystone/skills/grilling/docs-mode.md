@@ -1,16 +1,8 @@
----
-name: grill-with-docs
-description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates the docs (GLOSSARY.md, ADRs) inline as decisions crystallise. Use when the user wants to stress-test a plan against their project's language and documented decisions.
----
+# Docs mode
 
-# Grill with docs
-
-Run two skills together: **`grilling`** drives the interview (rounds over the design tree's
-frontier, a recommended answer per question), and **`domain-modeling`** keeps the glossary and
-ADRs current while it runs (Claude Code: the Skill tool with `keystone:grilling` and
-`keystone:domain-modeling`; elsewhere, read their `SKILL.md` files). Follow both. This skill adds
-only what keystone needs on top: where to ground the interview, which source wins when they
-disagree, and when the session is actually done.
+The interview runs as [SKILL.md](SKILL.md) describes. This file adds where to ground it, how to keep
+the glossary and ADRs current, which source wins when they disagree, and when the session is
+actually done.
 
 ## Ground the interview before the first round
 
@@ -18,9 +10,10 @@ Read what the repo already says, so questions target real gaps instead of re-der
 codebase:
 
 - **`GLOSSARY.md`** (or `GLOSSARY-MAP.md` and the per-context glossaries) and **`docs/adr/`** in
-  the area the plan touches. If only a legacy `CONTEXT.md` exists, treat it as the glossary and
-  offer `git mv CONTEXT.md GLOSSARY.md`.
-- **The onboarding map, if `onboard-codebase` has run.** `docs/codebase/INDEX.md` plus its sibling
+  the area the plan touches. If only a legacy `CONTEXT.md` (or `CONTEXT-MAP.md`) exists, treat it as
+  the glossary and offer the rename once: `git mv CONTEXT.md GLOSSARY.md`
+  (and `git mv CONTEXT-MAP.md GLOSSARY-MAP.md`). Never create a second glossary beside it.
+- **A codebase map, if the repo has one.** `docs/codebase/INDEX.md` plus its sibling
   docs (`STACK.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `INTEGRATIONS.md`,
   `TESTING.md`, `CONCERNS.md`) hold a **structural** snapshot: where things live, established
   patterns, known risk areas. Read it before exploring from scratch; it's a shortcut, not a source
@@ -30,6 +23,27 @@ codebase:
 The map documents **structure**; `GLOSSARY.md` documents **vocabulary**. Keep the two separate: a
 term earns a place in `GLOSSARY.md` because it's part of the domain language, not because
 `docs/codebase/ARCHITECTURE.md` happens to mention it.
+
+## Keep the glossary and ADRs current
+
+This applies during an interview, and on its own when the user just wants a term or decision recorded.
+
+- **Challenge conflicting terms** as soon as they come up: "Your glossary defines 'cancellation' as
+  X, but you seem to mean Y. Which is it?"
+- **Sharpen fuzzy ones.** Propose one precise term for a vague or overloaded word: "You're saying
+  'account': do you mean the Customer or the User? Those are different things."
+- **Test the boundaries** with invented edge-case scenarios that force a precise answer about where
+  one concept ends and the next begins.
+- **Check claims against the code.** "Your code cancels entire Orders, but you just said partial
+  cancellation is possible. Which is right?"
+- **Write each term down when it settles**, not in a batch at the end, in the format of
+  [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md). The glossary holds meanings only: no implementation
+  details, spec, or scratch notes.
+- **Offer an ADR sparingly**: only when the decision passes all three tests in
+  [ADR-FORMAT.md](ADR-FORMAT.md) (hard to reverse, surprising without context, a real trade-off).
+
+Create files only when there is something to write. In a repo with a `GLOSSARY-MAP.md`, system-wide
+decisions go in the root `docs/adr/` and a context's own in `src/<context>/docs/adr/`.
 
 ## Precedence when sources disagree
 
@@ -45,8 +59,8 @@ surface the conflict, then resolve it by what each source is _authoritative for_
   loosely, fix the usage, not the definition.
 - **`docs/codebase/`'s map is a snapshot, never authoritative.** It was true at the SHA it was
   built from and doesn't get a vote when it conflicts with code, an ADR, or `GLOSSARY.md`. If the
-  map disagrees with one of the other three, the map is stale; that's a signal to suggest the user
-  re-run `/onboard-codebase`, not to resolve the conflict in the map's favor.
+  map disagrees with one of the other three, the map is stale; that's a signal to refresh
+  the map, not to resolve the conflict in the map's favor.
 
 After resolving, **update the losing doc** (or open an ADR if the conflict reveals an undocumented
 decision) so the next reader doesn't hit the same contradiction.

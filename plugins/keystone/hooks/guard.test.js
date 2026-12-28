@@ -12,15 +12,10 @@ const bash = (command) => ["Bash", { command }];
 const read = (file_path) => ["Read", { file_path }];
 const write = (file_path) => ["Write", { file_path }];
 
-// Pass explicit cwd="" and state={} so baseline tests are hermetic — independent of any
-// real ~/.claude/keystone-guard.json a /guard freeze or /guard careful may have written.
-function decision(args, state = {}, cwd = "", env = {}) {
-  const r = guard.evaluate(...args, env, cwd, state);
+// Pass an explicit env and cwd so these tests don't depend on the shell running them.
+function decision(args, cwd = "", env = {}) {
+  const r = guard.evaluate(...args, env, cwd);
   return r ? r.decision : "allow";
-}
-function why(args, state = {}, cwd = "", env = {}) {
-  const r = guard.evaluate(...args, env, cwd, state);
-  return r ? r.why : null;
 }
 
 // ── Layer 1: dangerous commands → deny ───────────────────────────────────────
@@ -39,6 +34,23 @@ test("allows ordinary rm", () =>
 test("allows normal git push", () =>
   assert.equal(decision(bash("git push origin feature")), "allow"));
 test("allows ls", () => assert.equal(decision(bash("ls -la /tmp")), "allow"));
+const RM = "r" + "m"; // keep a live guard from matching this file's own command lines
+for (const cmd of [
+  `${RM} -rf build/`,
+  `${RM} -rf node_modules`,
+  `${RM} -f dist/app.js coverage/lcov.info`,
+  "mv notes.md docs/",
+  `find build -name '*.o' -exec ${RM} {} +`,
+  "find build -name '*.o' -delete",
+  "rsync -a --delete src/ out/",
+  `npm run build && ${RM} -rf tmp`,
+  "echo $HOME",
+  "ls ~/.claude",
+  `cd ~/.claude && ${RM} -f *.json`,
+  "gh pr merge 12 --squash",
+])
+  test(`allows ordinary ${JSON.stringify(cmd)}`, () =>
+    assert.equal(decision(bash(cmd), "/tmp/safe"), "allow"));
 
 // ── Layer 1: hook-bypass flags → deny ────────────────────────────────────────
 test("denies git commit --no-verify", () =>
@@ -61,7 +73,7 @@ test("allows benign -c config override", () =>
 
 // ── The 0.x SDD discovery gate is gone: its env carriers no longer change decisions ─
 test("KEYSTONE_TASK_RISK without KEYSTONE_TASK_FACTS no longer blocks an edit", () => {
-  const r = guard.evaluate("Edit", { file_path: "src/auth.js" }, { KEYSTONE_TASK_RISK: "high" }, "", {});
+  const r = guard.evaluate("Edit", { file_path: "src/auth.js" }, { KEYSTONE_TASK_RISK: "high" }, "");
   assert.equal(r, null);
 });
 test("the discovery-gate helpers are no longer exported", () => {
@@ -312,7 +324,7 @@ test("does not skip other plugin files, files outside it, or other tools", () =>
   assert.equal(
     scan.trustedSource({
       tool_name: "Read",
-      tool_input: { file_path: path.join(__dirname, "..", "skills", "llm-security", "SKILL.md") },
+      tool_input: { file_path: path.join(__dirname, "..", "skills", "app-security", "llm-agents.md") },
     }),
     false,
   );
@@ -403,18 +415,11 @@ test("buildContext caps each injected instinct's length", () => {
 const { spawnSync } = require("node:child_process");
 const os = require("node:os");
 const fs = require("node:fs");
-function viaMain(input, stateText) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ks-main-"));
-  const stateFile = path.join(dir, "keystone-guard.json");
-  if (stateText !== undefined) fs.writeFileSync(stateFile, stateText);
+function viaMain(input, env = {}) {
   const r = spawnSync(process.execPath, [path.join(__dirname, "guard.js")], {
     input: JSON.stringify(input),
     encoding: "utf8",
-    env: {
-      ...process.env,
-      KEYSTONE_GUARD_FILE: stateFile,
-      KEYSTONE_GUARD_OFF: "",
-    },
+    env: { ...process.env, KEYSTONE_GUARD_OFF: "", ...env },
   });
   const o = JSON.parse(r.stdout || "{}");
   return o.hookSpecificOutput ? o.hookSpecificOutput.permissionDecision : "allow";
@@ -439,14 +444,6 @@ test("main(): unparseable hook input fails closed (asks), never allows", () => {
   const o = JSON.parse(r.stdout || "{}");
   assert.equal(o.hookSpecificOutput && o.hookSpecificOutput.permissionDecision, "ask");
 });
-test("main(): a non-string cwd does not throw past an active freeze", () =>
-  assert.equal(
-    viaMain(
-      { tool_name: "Write", tool_input: { file_path: "a.txt" }, cwd: 42 },
-      JSON.stringify({ freeze: "/nonexistent-freeze-root", careful: false }),
-    ),
-    "deny",
-  ));
 test("main(): a non-string cwd still lets a deny through", () =>
   assert.equal(
     viaMain({ tool_name: "Bash", tool_input: { command: "r" + "m -rf ~" }, cwd: 42 }),
@@ -454,3 +451,44 @@ test("main(): a non-string cwd still lets a deny through", () =>
   ));
 test("main(): an ordinary command still allows", () =>
   assert.equal(viaMain({ tool_name: "Bash", tool_input: { command: "ls -la" } }), "allow"));
+
+// ── The opt-in freeze and careful modes are gone ─────────────────────────────
+// Before 2.0.0 they saved their state in ~/.claude/keystone-guard.json (or
+// $KEYSTONE_GUARD_FILE). A file left behind, valid or corrupt, must change no decision.
+for (const [label, text] of [
+  ["freeze", '{"freeze":"/nonexistent-freeze-root","careful":false}'],
+  ["careful", '{"freeze":null,"careful":true}'],
+  ["corrupt", "{not json"],
+])
+  test(`main(): a leftover ${label} state file is ignored`, () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "ks-leftover-"));
+    const stateFile = path.join(home, ".claude", "keystone-guard.json");
+    fs.mkdirSync(path.dirname(stateFile));
+    fs.writeFileSync(stateFile, text);
+    for (const env of [{ HOME: home, KEYSTONE_GUARD_FILE: "" }, { HOME: home, KEYSTONE_GUARD_FILE: stateFile }])
+      for (const [want, tool_name, tool_input] of [
+        ["allow", "Write", { file_path: "/tmp/anywhere/a.txt" }],
+        ["allow", "Edit", { file_path: stateFile }],
+        ["allow", "Bash", { command: "git push origin feature" }],
+        ["allow", "Bash", { command: "rm -f ~/.claude/keystone-guard.json" }],
+        ["deny", "Write", { file_path: "/tmp/anywhere/" + ".env" }],
+        ["deny", "Bash", { command: "r" + "m -rf ~" }],
+      ])
+        assert.equal(
+          viaMain({ tool_name, tool_input, cwd: "/tmp" }, env),
+          want,
+          `${tool_name} ${JSON.stringify(tool_input)}`,
+        );
+  });
+test("the freeze and careful helpers are no longer exported", () => {
+  for (const name of ["CAREFUL", "readState", "stateShapeError", "GUARD_STATE_FILE", "isStateFilePath"])
+    assert.equal(guard[name], undefined, name);
+});
+
+// These load by Read, which scan.js checks. A hit would tell a reviewer to distrust its own checklist.
+test("keystone's own security checklists don't set off the injection scan", () => {
+  const dir = path.join(__dirname, "..", "skills", "app-security");
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith(".md"))) {
+    assert.deepEqual(scan.scan(fs.readFileSync(path.join(dir, name), "utf8")), [], name);
+  }
+});

@@ -16,8 +16,8 @@
  *     links written for the reader are not mistaken for real references.
  *   - http(s)/mailto targets and pure `#anchor` links are skipped.
  *
- * `../` forms are supported and load-bearing: improve-codebase-architecture links
- * to ../domain-modeling/ADR-FORMAT.md.
+ * `../` forms are supported and load-bearing: challenge links
+ * to ../app-security/llm-agents.md.
  *
  * Node stdlib only.
  */

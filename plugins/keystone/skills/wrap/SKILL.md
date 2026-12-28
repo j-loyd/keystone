@@ -28,10 +28,8 @@ echo "R=$R"; echo "LF=$LF"; echo "S=$S"; echo "META=$META"; echo "EOT=$EOT"
 
 Use the printed values from here on; shell variables don't carry over to the next command.
 `LF` is `keystone/lessons.md` inside the repo's git dir (usually `.git/`), which git never
-commits; `META` lives under `~/.claude`. Either can sit outside an active `/guard` freeze, which
-denies Edit/Write there, so write through Bash instead (freeze fences Edit/Write, not Bash). Every heredoc uses the printed
-`EOT` as its quoted terminator, so no line of saved text can end it and run as shell. Scratch
-notes: `cat >> "<S>" <<'<EOT>'`. Save a picked entry only with `--append`, one entry per call
+commits; `META` lives under `~/.claude`. Every heredoc uses the printed `EOT` as its quoted
+terminator, so no line of saved text can end it and run as shell. Scratch notes: `cat >> "<S>" <<'<EOT>'`. Save a picked entry only with `--append`, one entry per call
 (`--meta` for the `META` inbox). It reads stdin, writes only to the computed `LF` or `META`
 file, and refuses anything that isn't one entry in the shape below (heading first, a
 `**Triggers:**` line, at most 2,000 chars):
@@ -42,9 +40,6 @@ node "<R>/hooks/learnings.js" --append <<'<EOT>'
 ...
 <EOT>
 ```
-
-Rewriting an existing entry under a freeze needs the freeze lifted (`/guard off`); say so
-instead of working around it.
 
 ## 2. Kinds of candidate, and where each one goes
 
@@ -85,7 +80,7 @@ instead of working around it.
   with an evidence-backed confidence and a retirement condition ("retire once lint rule X
   exists"). Never write a rule without asking. If the mistake is already on record (a lesson,
   instinct, or rule that was broken again), it's a repeat and prose has already failed:
-  suggest `/correct` for that class instead of another written rule.
+  don't write another rule for it. Propose the check, or say why no check can catch it.
 
 Every candidate names the real thing that taught it. If you can't point to what happened, it's
 a guess, so drop it.
@@ -100,7 +95,6 @@ record it with an identifier and date: "pushed a1b2c3, checked 2026-11-07", neve
 Show one multi-select list of the candidates, each with its destination. Save only what the
 user picks, and update an existing note rather than adding a duplicate. Never save secrets:
 write `<REDACTED>` in place of any token, key, password, or credentialed URL, in the scratch
-file too. Then delete the scratch file (the guard asks first, since it sits under `~/.claude`)
-and say what was saved where.
+file too. Then delete the scratch file and say what was saved where.
 
 If nothing qualifies, say so in one line and stop.

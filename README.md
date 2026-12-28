@@ -10,7 +10,7 @@ capability** across four layers:
   (`/clearance`), outcome docs every step is judged against, and an over-engineering gut check;
   worktrees, verification, review.
 - **Domain language** — a GLOSSARY.md glossary + ADRs, grilling, deep-module design vocabulary.
-- **Explicit workflows** — challenge, qa, cso, investigate, preflight, wrap.
+- **Workflows** — challenge, audit, preflight, handoff/pickup, wrap.
 - **Harness & judgment** — tiered model routing, security review, and the
   instinct/memory/security-hook harness.
 
@@ -24,11 +24,11 @@ Design is intentionally **out of scope** — the `impeccable` suite stays a sepa
 
 ```
 plugins/keystone/
-├── skills/      36 skills: 20 model-invocable (verification + agent/loop design + domain language + security +
-│                challenge/audit + git + wrap/pickup) and 16 user-only (keystone, spec, clearance, to-tickets, implement, setup, preflight,
-│                qa, cso, investigate, debt, handoff, guard, onboard-codebase, brief, correct — no context cost until you run them)
+├── skills/      18 skills: 12 that start on their own (verification, review feedback, grilling, module design,
+│                security, challenge/audit, git, wrap/pickup), 4 ask-first (spec, clearance, implement, preflight)
+│                and 2 user-only (setup, handoff — no context cost until you run them)
 ├── agents/      the crew: implementer · code-reviewer · security-reviewer
-├── hooks/       instincts.js · guard.js (+ guard-state.js, patch-paths.js) · scan.js · notify.js · learnings.js + hooks.json
+├── hooks/       instincts.js · guard.js (+ patch-paths.js) · scan.js · notify.js · learnings.js + hooks.json
 └── templates/   handoffs/README.md (the continuity index seed)
 templates/       INSTINCTS.md · MEMORY.md · GLOSSARY.md · adr/
 ```
@@ -36,28 +36,18 @@ templates/       INSTINCTS.md · MEMORY.md · GLOSSARY.md · adr/
 ### Slash commands
 
 Every workflow is a skill (there is no `commands/` directory since 1.0). The user-only ones load
-nothing into context until you type them; the model can't start them on its own.
+nothing into context until you type them; the model can't start them on its own. The ask-first ones
+(`/spec`, `/clearance`, `/implement`, `/preflight`) are offered when they fit, and the skill tells
+the model to wait for your yes. That's an instruction, not a lock. `grilling` is offered the same
+way when a plan leaves big choices open.
 
 | Group       | Skills                                                                                                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start       | `/keystone` — not sure which command? It reads every skill's description and recommends one, with what usually comes next. `/keystone list` shows them all |
-| Build       | `/spec` (idea → spec → tickets) · `/clearance` (do we need to build this? retire, reuse, extend, platform, merge, or build the minimum, with evidence) · `/to-tickets` · `/implement` (tickets → integration branch) · `/setup` (tracker + domain docs, once per repo) · `/challenge` (fresh-eyes assumption red-team) |
-| Review & QA | `/qa` · `/cso` · `/investigate` · `/debt` (deferred-shortcut ledger) · `/audit` (whole-repo over-engineering scan) · `/onboard-codebase` |
+| Build       | `/spec` (idea → spec → tickets) · `/clearance` (do we need to build this? retire, reuse, extend, platform, merge, or build the minimum, with evidence) · `/implement` (tickets → integration branch) · `/setup` (tracker, domain docs, and how agents check their work, once per repo) · `/challenge` (fresh-eyes assumption red-team) |
+| Review & QA | `/app-security` (web, API, and LLM/agent review; a full audit when you ask for one) · `/audit` (whole-repo over-engineering scan, plus the deferred-shortcut markers) |
 | Ship        | `/preflight` (never auto-commits; dispatches adversarial `code-reviewer` agents, two in parallel for high-risk changes, then judges their findings itself; pins the result to the exact staged tree and re-reviews every fix). Named so it doesn't collide with Claude Code's built-in `/ship`, which commits, pushes, and opens a PR |
-| Communicate | `/brief` — turn a spec, PR, or the session's work into a one-page plain-English brief for a business reader, leading with what you need from them (approve, choose, or FYI) |
 | Continuity  | `/handoff` (resume note, mid-task) · `/pickup` (resume) — the blessed `/handoff` → `/clear` → `/pickup` flow                                   |
-| Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. · `/correct` — turn a mistake agents keep repeating into a check that makes it impossible (structure → types → lint → test, prose last), proven to fail on a real past instance |
-| Safety      | `/guard` — see below                                                                                                                            |
-
-`/guard` modes (one skill; it replaces the separate freeze, careful, and unfreeze commands from 0.x):
-
-| Run | Effect |
-| --- | --- |
-| `/guard` or `/guard on [dir]` | fence Edit/Write to `dir` (default: current directory) **and** confirm destructive shell commands |
-| `/guard freeze [dir]` | fence edits only |
-| `/guard careful [on\|off]` | destructive-command confirmation only |
-| `/guard off` | lift both (always asks first) |
-| `/guard status` | show the current state |
+| Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. |
 
 ### How to build a feature: `/spec`
 
@@ -67,6 +57,8 @@ nothing into context until you type them; the model can't start them on its own.
    as they arrive, so a compaction loses nothing). On a project already underway it first reads
    the docs and history, then opens with contradicting decisions and never-decided areas. It also
    finds the initiative's outcome doc (`docs/outcomes/`), or offers to write one through grilling.
+   - **Look past the obvious version** — shows what the ask settles for, the full version if effort
+     weren't the limit, what it would need, and how you'd prove it worked. You pick; small fixes skip it.
    - **Do we need to build it?** — before any solution, a fresh subagent walks the `/clearance`
      ladder: retire, reuse, extend, a platform built-in, merge with other work, or build the
      minimum, each verdict backed by evidence. Retire or merge ends the spec there.
@@ -94,24 +86,20 @@ nothing into context until you type them; the model can't start them on its own.
   track the current model in each tier; keystone never pins a model ID or a price. If your account
   lacks a tier, Claude Code falls back to the newest model you can use in that family, or to the
   parent's model (on Microsoft Foundry it errors instead). To force one model for every subagent, set `CLAUDE_CODE_SUBAGENT_MODEL` plus
-  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. The ladder, and how to resolve current IDs and prices for
-  your own agent systems, live in `designing-agent-systems`. Codex setup is under
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Codex setup is under
   [Model tiers on Codex](#model-tiers-on-codex).
-- **Agent & loop design (first-class)** — `designing-agent-systems` (the design rubric +
-  note before any agent code), and `long-running-agents` (iteration contract, stuck
-  detection, budget enforcement on top of the harness's `/goal` / `/loop` / `/schedule`) —
-  harness-neutral and model-agnostic.
-- **Chrome MCP** — `/qa` drives the Claude in Chrome MCP tools, no browse daemon.
-- **Security (first-class)** — three skills: `app-security` (OWASP 2025, source→sink
-  methodology), `api-security` (full OWASP API Top 10:2023 — REST/GraphQL/webhooks), and
-  `llm-security` (OWASP LLM Top 10:2025); the `security-reviewer` agent (traces +
-  adversarially verifies, confirmed / needs validation), the `/cso` audit, and the always-on
+- **Agents only where they earn it** — before planning an AI agent, `/spec` asks whether plain code
+  would do, defaults to one agent, and checks the provider's current docs instead of designing from
+  memory.
+- **Security (first-class)** — one skill, `app-security` (OWASP 2025, source→sink methodology),
+  that loads the full OWASP API Top 10:2023 (REST/GraphQL/webhooks) and OWASP LLM Top 10:2025
+  checklists when they apply; the `security-reviewer` agent (traces +
+  adversarially verifies, confirmed / needs validation), the full audit you ask for, and the always-on
   `scan.js` injection tripwire + `guard.js` secret/dangerous-sink blocks. The `code-reviewer`
   agent is **diff-aware** — git-history regression detection, blast-radius caller counts, and
   risk-scaled depth.
 - **Instincts** — `INSTINCTS.md` rules fire at SessionStart via `guard.js`'s sibling
-  `instincts.js`; `guard.js` enforces secret-file/dangerous-command blocks plus the
-  opt-in freeze/careful boundary.
+  `instincts.js`; `guard.js` enforces secret-file/dangerous-command blocks.
 - **Deliberate continuity** — the blessed flow is **`/handoff` → `/clear` → `/pickup`**
   (deliberate, _not_ compaction-driven). `/handoff` writes a four-field resume note to
   `docs/handoffs/<date>.md` and appends a row to `docs/handoffs/README.md`, the repo continuity
@@ -128,14 +116,9 @@ nothing into context until you type them; the model can't start them on its own.
   `.git/keystone/lessons.md` (inside the git dir, which git never commits, so client repos
   stay clean), shared by every worktree. A clone can't put a file there, so a cloned repo can't
   plant lessons. `KEYSTONE_LEARNINGS_DIR` keeps the old out-of-repo layout.
-- **Durable codebase map** — `onboard-codebase` (brownfield) writes a committed
-  `docs/codebase/` map (stack, architecture, structure, conventions, integrations, testing,
-  concerns) via parallel mappers (optionally backed by a code-graph index), so a repo's shape
-  is captured once instead of re-derived every session.
 - **Named rigor techniques** — verification has a test-quality audit + wired/stub ladder (a
-  green suite that proves nothing won't pass); `/investigate` states what it expects to see
-  before each check and escalates to an architecture question after three failed fixes; `/spec`
-  runs a need check, a package-legitimacy check, and an over-engineering gut check; `challenge` applies a
+  green suite that proves nothing won't pass); the implementer
+  stops and questions the architecture after three failed fixes; `/spec` runs a need check, a package-legitimacy check, and an over-engineering gut check; `challenge` applies a
   pre-mortem, an assumption ledger, and a survivability score.
 - **A crew of three agents** — `/implement` dispatches the `implementer` (the only one who
   edits code, failing test first) per ticket, then the `code-reviewer` (two in parallel for
@@ -159,7 +142,7 @@ skills and double-firing hooks:
 1. **Uninstall any standalone plugin whose skills keystone now carries** — in particular
    `mattpocock-skills` and `superpowers` — so the same skill isn't loaded twice. Anthropic's
    `security-guidance` plugin is not a duplicate: it adds edit-time warnings and a review when the
-   session stops, alongside keystone's on-demand security skills. Keep it if you want both.
+   session stops, alongside keystone's on-demand security skill. Keep it if you want both.
 2. **Remove the hook entries from `~/.claude/settings.json`** that point at
    `~/.claude/hooks/{instincts,guard,scan,notify}.js` — keystone's `hooks.json` now
    provides them via `${CLAUDE_PLUGIN_ROOT}`. Leaving both wired makes the hooks fire twice.
@@ -182,18 +165,16 @@ enabled with keystone:
 ```
 
 It brings a source-first **full-audit mode**: a coverage ledger, independent verification of
-every finding, and schema-validated `findings.json` / `REPORT.md` artifacts. `/cso` offers to hand
+every finding, and schema-validated `findings.json` / `REPORT.md` artifacts. keystone's full security audit offers to hand
 off to it when it's installed, and adds what it leaves out: STRIDE, OWASP labels, rotate-first
 secret handling, and the scanner sweep. keystone's rules override its supply-chain doctrine,
-so third-party skills, plugins, and MCP servers stay in scope as a trust boundary. While a
-`/guard` freeze is on, its default output directory (`~/security-audit-skill/`) is fenced off,
-so lift the freeze for the run or pick a git-ignored directory inside the repo.
+so third-party skills, plugins, and MCP servers stay in scope as a trust boundary.
 
 ### Trail of Bits
 
 keystone owns the **judgment layer** — stack-tuned + LLM security knowledge
-(`app-security`, `api-security`, `llm-security`, `variant-analysis`) and the integration
-glue (`/cso`, `security-reviewer`, `scan.js`). It deliberately does **not** ship thin
+(`app-security`, with its variant hunt and its API and LLM checklists) and the integration
+glue (the full security audit, `security-reviewer`, `scan.js`). It deliberately does **not** ship thin
 wrappers around external scanners. For the **tool-heavy / deep-research layer**, install
 Trail of Bits' maintained skills (CC-BY-SA-4.0 — installed alongside, not vendored, so
 keystone stays MIT):
@@ -209,12 +190,12 @@ keystone stays MIT):
 
 How they fit together:
 
-- `/cso` and `app-security` call into ToB's `static-analysis` + `supply-chain-risk-auditor`
+- `app-security` and its full audit call into ToB's `static-analysis` + `supply-chain-risk-auditor`
   for the automated sweep; keystone does the stack-specific manual depth.
-- `variant-analysis` (keystone) → hand off to ToB's `semgrep-rule-creator` to make a finding permanent.
+- `app-security`'s variant analysis → hand off to ToB's `semgrep-rule-creator` to make a finding permanent.
 - ToB's `differential-review` is the deep security diff pass; keystone's `code-reviewer` agent
   already carries the same _methodology_ for everyday reviews.
-- ToB's `agentic-actions-auditor` complements keystone's `llm-security` agent-action audit.
+- ToB's `agentic-actions-auditor` complements the agent-action audit in `app-security`.
 
 Why the split: security rewards currency, and Trail of Bits maintains these against new
 CVEs/techniques — better than keystone maintaining thin copies. keystone keeps what's

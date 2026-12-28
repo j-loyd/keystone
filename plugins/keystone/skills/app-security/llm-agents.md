@@ -1,12 +1,7 @@
----
-name: llm-security
-description: Security review for LLM and agent code — prompt injection, tool/output abuse, data exfiltration, excessive agency, RAG/memory poisoning. Use when building or reviewing anything that calls an LLM, runs an agent loop, exposes tools to a model (especially destructive ones like delete, send, or pay), does RAG, or ingests untrusted content into a prompt. Anchored to OWASP LLM Top 10 (2025).
----
-
 # LLM & Agent Security
 
-The attack surface web reviews miss. Use alongside `app-security` whenever a model is in
-the loop — LLM API apps, agent frameworks, MCP tools/servers, RAG pipelines, knowledge bases.
+The attack surface web reviews miss. Use alongside [SKILL.md](./SKILL.md) whenever a model is
+in the loop — LLM API apps, agent frameworks, MCP tools/servers, RAG pipelines, knowledge bases.
 
 ## The one principle
 
@@ -26,7 +21,7 @@ user it runs on behalf of, not just that the model chose it.
 
 ### LLM01 Prompt Injection (the core risk)
 
-- **Direct:** user input overrides your instructions ("ignore previous instructions…").
+- **Direct:** user input that talks the model out of the rules you gave it.
 - **Indirect:** instructions hidden in content the model _fetches_ — a web page, PDF, repo
   file, email, image (OCR), or tool result. This is the dangerous one for agents/RAG.
 - Defenses: keep a strong, clearly-delimited system prompt; mark external content as data,
@@ -133,9 +128,9 @@ authorization check, so the defect is the missing approval, not missing access.
 
 ### LLM10 Unbounded Consumption
 
-- Cap tokens, request rate, tool calls, and cost per user/session; the enforcement mechanics
-  — per-run ceilings, velocity circuit breakers — live in `long-running-agents`. Prevent
-  denial-of-wallet and model-extraction abuse.
+- Cap tokens, request rate, tool calls, and cost per user, session, and run. Enforce it in code the
+  model can't change: a hard ceiling that stops the run, and a breaker on the rate of spend, which
+  catches a runaway loop before the total does. Prevent denial-of-wallet and model-extraction abuse.
 
 ## Multi-agent trust boundaries (orchestrators, workers, teams)
 
@@ -188,8 +183,10 @@ For an agent with tools, do an explicit action audit — the failure mode is rar
 3. **Check the gate on each:** least-privilege scope, and a **human-approval checkpoint on
    every irreversible action** — never auto-approved from model output alone. Confirm a
    hijacked loop (via indirect injection) still can't reach an irreversible action ungated.
-4. **Check the kill-switch:** bounded iterations/depth/spend, and the agent runs with its
-   **own scoped credentials**, not the operator's, so blast radius is contained.
+4. **Check the kill-switch:** bounded iterations/depth/spend per run, not only per account, that
+   halt the run rather than just alert. Steady spend with no verified progress also stops it and
+   goes to a human. The agent runs with its **own scoped credentials**, not the operator's, so
+   blast radius is contained.
 5. **Flag over-broad tools:** a shell/admin/`*`-scope tool where a narrow one would do is the
    finding — recommend the least-privilege replacement.
 
@@ -213,8 +210,7 @@ For an agent with tools, do an explicit action audit — the failure mode is rar
 ## Resources
 
 - [OWASP Top 10 for LLM Applications (2025)](https://genai.owasp.org/llm-top-10/)
-- keystone: `scan.js` (injection tripwire), `guard.js` (sink blocks), `app-security`
-  (web vulns), and the user-run `/cso` (full audit).
+- keystone hooks: `scan.js` (injection tripwire), `guard.js` (sink blocks).
 - For a full source-first audit of an AI/agent codebase with coverage tracking, the optional
   Cloudflare `security-audit` companion (see the keystone README) carries a deeper AI and
   agent hunting guide.

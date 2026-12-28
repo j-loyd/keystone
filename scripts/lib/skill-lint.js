@@ -92,8 +92,8 @@ const REFERENCE_EXEMPTIONS = [
     name: "security-audit",
     reason:
       "Cloudflare's security-audit skill, an optional companion listed as a separate " +
-      "entry in keystone's marketplace.json (not part of the keystone plugin). /cso and " +
-      "the security skills hand full-audit methodology off to it by name.",
+      "entry in keystone's marketplace.json (not part of the keystone plugin). " +
+      "app-security's full audit hands methodology off to it by name.",
   },
 ];
 

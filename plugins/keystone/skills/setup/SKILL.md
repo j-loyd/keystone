@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Configure a repo for /spec, /to-tickets, and /implement — where tickets live (local .scratch/ files by default; GitHub, GitLab, or Linear optional), the label vocabulary, and the domain-doc layout (GLOSSARY.md + ADRs). Use when the user runs /setup, once per repo, or to switch trackers.
+description: Configure a repo for /spec and /implement — where tickets live (local .scratch/ files by default; GitHub, GitLab, or Linear optional), the label vocabulary, the domain-doc layout (GLOSSARY.md + ADRs), and how agents check their work here. Use when the user runs /setup, once per repo, or to switch trackers.
 disable-model-invocation: true
 ---
 
@@ -12,6 +12,7 @@ Scaffold the per-repo configuration the ticket pipeline reads:
   and needs no setup at all; GitHub, GitLab, and Linear are optional.
 - **Labels**: the strings a remote tracker uses for "ready for an agent" and friends.
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and how skills read them.
+- **Agent readiness**: the fastest check commands, and how to see a change work end to end.
 
 This is a prompt-driven skill, not a script. Explore, present what you found, confirm with the
 user, then write.
@@ -28,6 +29,12 @@ Read whatever exists; don't assume:
 - `docs/adr/` and any `src/*/docs/adr/` directories.
 - `docs/agents/`: does this skill's earlier output already exist?
 - `.scratch/`: already in use? Is it in `.gitignore`?
+- Check commands: single-file test, full test, typecheck, lint, from the manifests and CI config.
+  Read the script body behind each one before you run or recommend it.
+- The end-to-end surface, per package in a monorepo: a browser app, a CLI, an API, a simulator, a
+  container, or tests only. Is a recipe for running it already recorded?
+- Connected tools (`.mcp.json` or the harness's equivalent) that can write: code hosts, chat,
+  tickets, databases.
 - Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated
   `packages/*` with its own `src/`. Their absence means single-context, which is almost every repo.
 
@@ -67,9 +74,26 @@ touched path, read by `/clearance`, `/spec`, `/preflight`, and the reviewer. Off
 `docs/agents/inventory.md` only when the repo has catalogs worth pointing at (a schema export, a
 route list, a component index). Create only what the user accepts; an empty scaffold is noise.
 
+**E. Agent readiness.** An agent that can't check its own work needs the user to do it. Show what
+exploration found, list the exact commands you'd run, and ask once: run these to check them, then
+record what works?
+
+- **Commands**: the exact single-file test, typecheck, and lint commands, fastest first. After
+  the user says yes, run each once to confirm it works; list one that fails as broken instead of
+  recording it. Never run one whose script changes source files, installs, or touches a live service:
+  tell the user it's untested and leave it out.
+- **End-to-end check**: how to launch the app and see a change work. In Claude Code, point the user
+  to the built-in `/verify`, which records its own recipe for the repo, or `/run-skill-generator`
+  when launch takes several steps; don't write a competing skill. Elsewhere, record the steps in the
+  agent rules file. No way to check it end to end: say so, since that is the gap worth fixing first.
+- **Unguarded writes**: name each connected tool that can write and has no ask or deny rule. Report
+  only; changing permissions is the user's call.
+- **Cloud runs**, if this repo has them: not every cloud session loads the repo's settings, hooks,
+  and permission rules. Check the harness's current docs and say which protections won't apply there.
+
 ## 3. Confirm and edit
 
-Show the user a draft of the `## Agent skills` block and of `docs/agents/issue-tracker.md` and
+Show the user a draft of the `## Agent skills` block, the `## Commands` block from section E, and of `docs/agents/issue-tracker.md` and
 `docs/agents/domain.md`. Let them edit before writing.
 
 ## 4. Write
@@ -91,6 +115,9 @@ alone.
 [single-context or multi-context]. See `docs/agents/domain.md`.
 ```
 
+If the user accepted section E, add the confirmed commands under `## Commands` in the same file,
+merging with any existing list.
+
 Then write the docs from the seed templates in this skill's folder:
 
 - [issue-tracker-local.md](issue-tracker-local.md): local markdown
@@ -106,6 +133,6 @@ the same headings. On GitHub or GitLab, create each configured label the tracker
 
 ## 5. Done
 
-Tell the user setup is complete and that `/spec`, `/to-tickets`, `/implement`, and `/pickup` now
+Tell the user setup is complete and that `/spec`, `/implement`, and `/pickup` now
 read these files. They can edit `docs/agents/*.md` directly later; re-run `/setup` only to switch
 trackers or start over.

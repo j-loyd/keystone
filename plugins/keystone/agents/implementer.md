@@ -51,13 +51,15 @@ need one, report `NEEDS_CONTEXT` with the conflict instead of choosing.
    - A deliberate shortcut with a known ceiling (a stub, a hardcode) gets a comment
      `keystone: <ceiling>, <upgrade trigger>` —
      e.g. `# keystone: in-memory dict, fine under ~1k entries; swap for Redis when this runs
-     multi-process.` `/debt` harvests these into a ledger. Always name the trigger: a marker
+     multi-process.` `audit` lists these. Always name the trigger: a marker
      with no trigger is the kind that silently becomes permanent.
    - A load-bearing claim about a third-party API (a signature, a parameter, a default) gets
      checked against the docs for the version the manifest resolves. If you can't confirm it,
      mark it `UNVERIFIED: <what wasn't confirmed>` — in the code and in your report — rather
      than hedging in prose that reads as confidence.
 5. **Verify before claiming.** Run the actual tests/build; read the output. No "should pass."
+   - **Redact secrets in anything you quote or save.** Logs, HAR files, and env dumps carry tokens and
+     auth headers: write `<REDACTED>` in their place.
    - **Report the red, not just the green.** Your evidence carries the actual failing-then-passing
      output for load-bearing tests. "I wrote the test first" with no output is a claim, not proof.
    - **Name what was watched fail**, concretely ("3 new tests, each red then green"), not a

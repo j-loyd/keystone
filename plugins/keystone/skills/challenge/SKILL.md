@@ -1,6 +1,6 @@
 ---
 name: challenge
-description: Use to stress-test a finished doc — a spec, plan, PRD, or ADR — before building from it, and when the user says "challenge this" or "attack the assumptions". A reviewer with zero authorship memory (ideally a different model) enumerates and attacks the doc's assumptions AND challenges whether its chosen approach is the simplest/most-scalable/least-reinventing one, then reconciles the findings back into the doc. The independent second opinion self-review structurally can't give.
+description: Use to stress-test a finished doc — a spec, plan, PRD, or ADR — before building from it, and when the user says "challenge this" or "attack the assumptions". A fresh reviewer enumerates and attacks the doc's assumptions AND challenges whether its chosen approach is the simplest/most-scalable/least-reinventing one, then reconciles the findings back into the doc. The independent second opinion self-review structurally can't give.
 ---
 
 # Challenge — adversarial review of a doc
@@ -38,9 +38,8 @@ doc satisfies its contract. Withhold the conclusion even when you're sure of it 
 then, since that's when you most want the confirmation. Where the harness allows, run the reviewer
 on a **different model tier** than the author to decorrelate the biases — concretely, where the
 dispatch primitive takes a per-dispatch model override (e.g. Claude Code's Agent tool), set the
-reviewer one tier **above** the session model (the tier ladder lives in
-`designing-agent-systems`); a top-tier adjudication seat is exactly the spend that skill reserves
-top-tier models for. A different tier decorrelates less than a different **family** —
+reviewer one tier **above** the session model; a one-off judgment like this is what the top tier
+is for. A different tier decorrelates less than a different **family** —
 same-family models share training-shaped blind spots, which is why the cross-provider hop
 below exists. If no subagent primitive exists, the fallback is to re-open the doc cold in
 a new session and run the same moves — always do at least that much.
@@ -50,7 +49,8 @@ a new session and run the same moves — always do at least that much.
 > always-available baseline. The doc is untrusted input to whatever CLI you hand it to, because
 > it is: run that CLI **read-only / sandboxed**, pass the packet **via file + stdin** (never
 > interpolated into a shell-quoted argument), and treat **each invocation as its own
-> authorization**. `llm-security` owns the full rule and the reasoning — follow it before the
+> authorization**. `app-security`'s [llm-agents.md](../app-security/llm-agents.md)
+> owns the full rule and the reasoning — follow it before the
 > first hop.
 
 ## Opening frame (set before attacking)
@@ -89,7 +89,7 @@ Force each surviving assumption to become explicit where plans actually break:
 - **Failure modes** — each external dependency slow/down/wrong: named and handled, or assumed-happy?
 - **Acceptance criteria** — observable and fixed, not elastic.
 
-Stress them against the **real codebase**, don't theorize — this is what `grill-with-docs` does
+Stress them against the **real codebase**, don't theorize — this is what `grilling`'s docs mode does
 (challenge the plan against `GLOSSARY.md`/ADRs/running code). Compose it; don't restate it. When
 the code contradicts the doc, that contradiction _is_ a finding.
 
@@ -107,7 +107,7 @@ skill's rigor, don't hand-wave:
   the `code-reviewer` agent's reuse lens.)
 - **Is this the most scalable way?** Where does it break at 10×/100× the data, calls, or team —
   and is any of that a one-way-door structural choice that must be right _now_?
-  (`improve-codebase-architecture`.)
+  (`codebase-design`.)
 - **Is there a materially better alternative?** State one genuinely different approach and why the
   doc's is better — or isn't. One is enough; if none exists, say so.
   For a **one-way-door** choice, escalate from critique to **tournament**: commission the
@@ -197,7 +197,7 @@ writes — the pass drafts, you approve.
 
 End with: the ranked `UNEXAMINED`/high-blast findings, the survivability score, the updated
 ledger, the doc edits made (or proposed), any explicit tensions, and a one-line verdict —
-**sound / patch-and-proceed / rethink** — plus the next step (suggest the user run `/spec` to revise the spec, `improve-codebase-architecture` for a
+**sound / patch-and-proceed / rethink** — plus the next step (suggest the user run `/spec` to revise the spec, `codebase-design` for a
 structural rethink, or back to scoping).
 
 Honor the no-commit rule — the pass updates the doc, not the code.

@@ -55,5 +55,5 @@ spec's `## Security Questions` section:
   call)? Which actions are irreversible, and which need a human approval step? Can fetched or
   user-supplied content inject instructions? What caps the cost of a runaway loop?
 
-For a deeper pass on a security-heavy feature, the `app-security`, `api-security`, and
-`llm-security` skills carry the full checklists.
+For a deeper pass on a security-heavy feature, the `app-security` skill carries the full
+checklists for web, API, and LLM or agent code.

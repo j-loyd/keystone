@@ -2,6 +2,50 @@
 
 All notable changes to keystone are recorded here.
 
+## [2.0.0] — 2026-12-28
+
+### Removed
+
+- **Half the skills, 36 to 18.** If you call any of these by name, in a prompt, script, or `CLAUDE.md`,
+  switch to the skill named here or drop the reference.
+  - **Folded into another skill**, as reference files that load only when needed:
+    `api-security`, `llm-security`, `variant-analysis`, and `/cso` into `app-security` (ask it for a
+    full security audit to get what `/cso` did); `/to-tickets` into `/spec` (ask it for just the
+    tickets); `grill-with-docs` and `domain-modeling` into `grilling`.
+  - **Gone:** `/keystone`, `/correct`, `/guard`, `/qa`, `/investigate`, `/debt`, `/brief`,
+    `/onboard-codebase`, `improve-codebase-architecture`, `designing-agent-systems`, and
+    `long-running-agents`. `audit` now lists deferred-shortcut markers, `/wrap` proposes a check for a
+    mistake that keeps coming back, and `/spec` asks whether an agent is needed before planning one.
+- **The edit freeze and careful mode are gone with `/guard`.** If you had one switched on, it stops
+  applying when you update: the saved file, `~/.claude/keystone-guard.json`, and
+  `KEYSTONE_GUARD_FILE` are no longer read, and you can delete the file. The always-on blocks for
+  secret files and dangerous commands are unchanged.
+
+### Changed
+
+- **Keystone offers the big steps instead of waiting for you to remember them.** `/spec`,
+  `/clearance`, `/implement`, and `/preflight` used to run only when typed. Now the agent offers one,
+  once, as its only closing question, when it fits, and is told to wait for your yes. Asking to open a
+  pull request gets a `/preflight` offer first, except for small, obvious fixes. `grilling` is offered when a plan leaves choices open that would change what gets
+  built. `/preflight` no longer pre-approves shell commands or edits, so you may see more permission
+  prompts.
+- **Review findings must matter, not just be possible.** Outside safety boundaries and data loss, a
+  reviewer's blocker or should-fix about behavior now names who hits it in real use and what it
+  costs them. Being reproducible alone no longer forces a fix, and guards for cases nobody can show
+  happening go to the user to decide.
+- **Bigger builds prove themselves first.** When `/spec` produces more than a few tickets, the first
+  is the simplest version that could work, run on a real example and compared with what's used
+  today. `/implement` stops there and asks whether the rest is still needed; if not, it drops the remaining
+  tickets and reviews what landed.
+- **`/setup` checks agent readiness.** It finds and tries the repo's fastest test, typecheck, and lint
+  commands, works out how a change can be checked end to end (pointing to Claude Code's built-in
+  `/verify`), and reports write-capable tools with no permission rule.
+- **`/spec` looks past the obvious version before narrowing.** After the interview it shows what
+  the ask settles for, the full version if effort weren't the limit, the expert move nobody asked
+  for, what's missing, and what outside the agent's own report would prove it worked. You choose.
+  The need check and the gut check then cut machinery, not the result you chose. Small,
+  well-specified changes skip it.
+
 ## [1.0.5] — 2026-11-24
 
 ### Added

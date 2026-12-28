@@ -134,7 +134,8 @@ behavior is unchanged. That is a claim like any other, and it needs a before-and
 
 When verification fails or was not possible, say so plainly and specifically — which command,
 what output, what remains unknown. A partial result reported accurately is useful; a complete
-result reported on faith is not.
+result reported on faith is not. Redact secrets in any output you quote (`<REDACTED>`): logs, HAR
+files, and env dumps carry tokens and auth headers.
 
 Hedging language ("should work", "seems to", "probably passing") is appropriate *only* when you
 are explicitly flagging something as unverified. Used to soften an untested claim into sounding

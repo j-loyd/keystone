@@ -10,7 +10,7 @@ How to deepen a cluster of shallow modules safely, given its dependencies. Assum
 - **Parameter-to-behaviour ratio.** The number of parameters/config flags a caller must supply approaches the number of distinct behaviours the module has. A module with 6 params and 2 behaviours is shallow: most of its interface exists to route around itself.
 - **Pass-through tests.** The module's own tests mostly assert "it called X with the args I passed in" rather than an independently-derived outcome, a symptom the interface isn't hiding anything.
 
-Any one signal is a lead, not a verdict. Confirm with the **deletion test** ([SKILL.md](SKILL.md)) before proposing the deepening. When the deletion test points the other way (complexity vanishes), the candidate belongs to the `audit` skill instead; see [the reconciliation note](../improve-codebase-architecture/SKILL.md#reconciling-with-audit-the-call-thats-easy-to-get-wrong).
+Any one signal is a lead, not a verdict. Confirm with the **deletion test** ([SKILL.md](SKILL.md)) before proposing the deepening. When the deletion test points the other way (complexity vanishes), the candidate belongs to the `audit` skill instead; see its [reconciliation note](../audit/SKILL.md#reconciling-with-deepening-the-call-thats-easy-to-get-wrong).
 
 ## Dependency categories
 

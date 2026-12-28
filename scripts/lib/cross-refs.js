@@ -44,7 +44,7 @@ const BUILTIN_COMMANDS = new Set([
   "config", "context", "cost", "doctor", "exit", "export", "feedback", "goal", "help",
   "hooks", "init", "insights", "login", "logout", "loop", "mcp", "memory", "model",
   "permissions", "plan", "plugin", "pr-comments", "release-notes", "resume", "review",
-  "rewind", "sandbox", "schedule", "security-review", "ship", "simplify", "skills", "status",
+  "rewind", "run-skill-generator", "sandbox", "schedule", "security-review", "ship", "simplify", "skills", "status",
   "statusline", "steward", "tasks", "terminal-setup", "todos", "usage", "verify",
 ]);
 
@@ -56,8 +56,8 @@ const NOT_REFERENCES = [
     reason: "using-git-worktrees names a generic harness `/worktree` command as one way a host may expose worktrees",
   },
   { name: "tmp", reason: "the /tmp filesystem path (temp-dir fallbacks)" },
-  { name: "v1", reason: "an API route segment (api-security: retire deprecated /v1 endpoints)" },
-  { name: "test", reason: "an API route segment (api-security: debug routes like /test)" },
+  { name: "v1", reason: "an API route segment (app-security's api-top-10.md: retire deprecated /v1 endpoints)" },
+  { name: "test", reason: "an API route segment (app-security's api-top-10.md: debug routes like /test)" },
 ];
 
 const EXEMPT = new Set([

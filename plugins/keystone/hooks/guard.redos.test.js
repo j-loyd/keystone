@@ -7,12 +7,10 @@
 const { test } = require("node:test");
 const assert = require("node:assert");
 const path = require("node:path");
-const os = require("node:os");
-const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const guard = require("./guard.js");
 
-const RULES = [...guard.DANGEROUS, ...guard.EXFIL, ...guard.SQL_DESTRUCTIVE, ...guard.CAREFUL, ...guard.SECRET_FILE_PATTERNS];
+const RULES = [...guard.DANGEROUS, ...guard.EXFIL, ...guard.SQL_DESTRUCTIVE, ...guard.SECRET_FILE_PATTERNS];
 const rule = (id) => RULES.find((r) => r.id === id);
 
 const T = "(\\.env\\b|credentials?|secrets?|id_rsa|id_ed25519|id_ecdsa|id_dsa|\\.pem\\b|\\.key\\b|\\.aws\\/credentials)";
@@ -46,10 +44,6 @@ const ORACLE = {
   "sql-alter-drop": /\bALTER\s+TABLE\b[^;]*\bDROP\s+(PARTITION|COLUMN)\b/i,
   "sql-delete-all": /\bDELETE\s+FROM\b(?![^;]*\bWHERE\b)/i,
   "sql-update-all": /\bUPDATE\s+[`"\w.]+\s+SET\b(?![^;]*\bWHERE\b)/i,
-  "git-checkout-force": /\bgit\s+checkout\b[^;|&]*(-f|--force)\b/,
-  "cp-recursive-force": /\bcp\s+[^;|&]*-\S*[rR]\S*f|\bcp\s+[^;|&]*-\S*f\S*[rR]/,
-  "gh-pr-merge": /\bgh\b[^;|&\n]*\bpr\s+merge\b/,
-  "git-merge-into-main": /\bgit\s+(?:checkout|switch)\s+(?:-\S+\s+)*(?:main|master)(?![\w./-])[\s\S]*\bgit\b[^;|&\n]*\bmerge(?![\w-])/,
   // Secret-file patterns (file paths, not commands).
   "gcp-sa": /service[_-]?account[^/]*\.json$/i,
   "gcloud-creds": /(?:^|\/)\.config\/gcloud\/.*(credential|token)/i,
@@ -92,15 +86,10 @@ const SEEDS = {
     "DELETE FROM t WHERE a; DELETE FROM u"],
   "sql-update-all": ["UPDATE t SET a=1", "update `t` set a=1 where b", "UPDATE t.x SET a; WHERE", "UPDATE t SET a WHEREx",
     'UPDATE "t" SET a WHERE b; UPDATE u SET c'],
-  "git-checkout-force": ["git checkout -f main", "git checkout x --force", "git checkout -fx"],
-  "cp-recursive-force": ["cp -rf a b", "cp -fR a b", "cp a -xrxf b", "cp -r;f"],
-  "gh-pr-merge": ["gh pr merge 1", "gh -R x pr merge", "gh x\npr merge"],
   "gcp-sa": ["/w/service_account.json", "/w/my-Service-Account-key.JSON", "/w/serviceaccount/x.json",
     "/w/serviceaccount.jsonx", "serviceaccount.json", "/a/service-account/b/c-serviceaccount.json", ".json"],
   "gcloud-creds": ["/home/u/.config/gcloud/credentials.db", "/.config/gcloud/x/access_tokens.db", ".config/gcloud/token",
     "/x.config/gcloud/token", "/.config/gcloud/\ntoken", "/.CONFIG/GCLOUD/TOKEN"],
-  "git-merge-into-main": ["git checkout main && git merge feat", "git switch -q master\ngit merge x",
-    "git checkout main.x && git merge y", "git checkout main; git merge-base"],
 };
 const GENERIC = [
   " ", "  ", "\t", "\n", "\r", "\u00a0", "\u2028", "\ufeff", ";", "|", "&", "-", "--", "/", ".", "=", "@", ":", "<",
@@ -159,10 +148,10 @@ for (const id of Object.keys(ORACLE)) {
 }
 
 test("the \\s set the matchers use equals JS /\\s/ on every UTF-16 code unit", () => {
-  const r = rule("cp-recursive-force");
+  const r = rule("rm-home");
   for (let c = 0; c < 0x10000; c++) {
-    const s = `cp${String.fromCharCode(c)}-rf`;
-    assert.equal(r.re.test(s), ORACLE["cp-recursive-force"].test(s), `differs for U+${c.toString(16)}`);
+    const s = `rm${String.fromCharCode(c)}~`;
+    assert.equal(r.re.test(s), ORACLE["rm-home"].test(s), `differs for U+${c.toString(16)}`);
   }
 });
 
@@ -196,21 +185,17 @@ for (const id of Object.keys(ORACLE)) {
 }
 
 // ── End to end: node guard.js on a Codex-shaped payload ──────────────────────
-const SF = ["keystone", "guard.json"].join("-");
 const CODEX = { session_id: "s-1", turn_id: "t-1", transcript_path: null, hook_event_name: "PreToolUse", model: "gpt-test", permission_mode: "default", tool_use_id: "call-1" };
 // Spawning node is part of the measured time and gets slow when every test file runs at
 // once, so the budget is half the 5 s hook timeout (the real guarantee), not 1 s. A
 // super-linear rule overshoots it by seconds at these sizes.
 const SPAWN_BUDGET_MS = 2500;
-function viaMain(command, state) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ks-redos-"));
-  const stateFile = path.join(dir, "state.json");
-  fs.writeFileSync(stateFile, JSON.stringify(state));
+function viaMain(command) {
   const t0 = Date.now();
   const r = spawnSync(process.execPath, [path.join(__dirname, "guard.js")], {
     input: JSON.stringify({ ...CODEX, cwd: "/tmp/allowed", tool_name: "Bash", tool_input: { command } }),
     encoding: "utf8",
-    env: { ...process.env, KEYSTONE_GUARD_FILE: stateFile, KEYSTONE_GUARD_OFF: "" },
+    env: { ...process.env, KEYSTONE_GUARD_OFF: "" },
     timeout: 10000,
   });
   const o = JSON.parse(r.stdout || "{}");
@@ -227,25 +212,14 @@ const PUMPS = {
 for (const size of [12000, 200000]) {
   for (const [pumpName, pump] of Object.entries(PUMPS)) {
     const p = pump(size);
-    for (const [name, command, state] of [
-      ["guard-state.js off", `node /plugin/hooks/guard-state.js off # ${p}`, { freeze: "/tmp/allowed" }],
-      ["echo into the state file", `echo '{}' > ~/.claude/${SF} # ${p}`, { freeze: "/tmp/allowed" }],
-      ["shell-form patch of a secret file", PATCH(`*** Add File: ${E}`, `+${p.replace(/\n/g, " ")}\n`), {}],
-      ["guard-state.js off, careful on", `node /plugin/hooks/guard-state.js off # ${p}`, { careful: true, freeze: "/tmp/allowed" }],
-    ])
-      test(`main(): ${name} + ${size / 1000} KB "${pumpName}" pump is denied well inside the hook timeout`, () => {
-        const r = viaMain(command, state);
-        assert.equal(r.decision, "deny");
-        assert.ok(r.ms < SPAWN_BUDGET_MS, `took ${r.ms} ms`);
-      });
-    test(`main(): a bare ${size / 1000} KB "${pumpName}" pump answers well inside the hook timeout, careful on`, () => {
-      const r = viaMain(p, { careful: true });
+    test(`main(): shell-form patch of a secret file + ${size / 1000} KB "${pumpName}" pump is denied well inside the hook timeout`, () => {
+      const r = viaMain(PATCH(`*** Add File: ${E}`, `+${p.replace(/\n/g, " ")}\n`));
+      assert.equal(r.decision, "deny");
+      assert.ok(r.ms < SPAWN_BUDGET_MS, `took ${r.ms} ms`);
+    });
+    test(`main(): a bare ${size / 1000} KB "${pumpName}" pump answers well inside the hook timeout`, () => {
+      const r = viaMain(p);
       assert.ok(r.ms < SPAWN_BUDGET_MS, `took ${r.ms} ms`);
     });
   }
 }
-test("main(): a 200 KB careful-mode cp pump with no rf pair answers well inside the hook timeout", () => {
-  const r = viaMain(`cp ${"-r".repeat(100000)}`, { careful: true });
-  assert.equal(r.decision, "allow"); // no rf pair: careful does not fire, and nothing else does
-  assert.ok(r.ms < SPAWN_BUDGET_MS, `took ${r.ms} ms`);
-});

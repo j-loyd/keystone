@@ -51,14 +51,34 @@ scratch), and the
 `code-reviewer`, `implementer`, and `security-reviewer` agents. Removed in 1.0: the `git-workflow` skill (its version-bump
 and changelog rules now live in `/preflight`), the `simplifying-code` skill and `/simplify` command
 (superseded by the built-in `/simplify`; behavior-preservation moved into
-`verification-before-completion`), the `planner` and `qa` agents (the `/qa` browser-testing command stays), and the `/context-budget`, `/pause`,
+`verification-before-completion`), the `planner` and `qa` agents (the `/qa` browser-testing command stayed until 2.0.0), and the `/context-budget`, `/pause`,
 `/research-notes`, and `/challenge` commands (`/challenge` is now the `challenge` skill).
+
+**In 2.0.0:** `qa`, `investigate`, `debt`, `brief`, `onboard-codebase`, and
+`improve-codebase-architecture` were removed as unused; the shortcut-marker scan from `debt` lives on
+in `audit`. The `keystone`, `correct`, `guard`, `designing-agent-systems`, and `long-running-agents`
+skills were removed too, with the edit freeze and careful mode; of `correct`, only the idea of turning
+a repeated mistake into a check remains, in `wrap`. These moved with their provenance unchanged:
+`grill-with-docs` and `domain-modeling` → `grilling/docs-mode.md`, with `GLOSSARY-FORMAT.md` and
+`ADR-FORMAT.md` beside it; `to-tickets` → `spec/tickets.md`; `api-security` →
+`app-security/api-top-10.md`; `llm-security` → `app-security/llm-agents.md`; `cso` →
+`app-security/full-audit.md`; and `variant-analysis` → `app-security/variant-analysis.md`. The entries
+in this file keep the original names. Ideas they place in `/qa`, `/debt`,
+`/investigate`, `/keystone`, `designing-agent-systems`, or `long-running-agents` went with those skills, except the shortcut marker (`agents/implementer.md`, `audit`),
+the spending ceiling and spend-rate breaker (`app-security/llm-agents.md`),
+and the secret-redaction rule (now in `agents/implementer.md` and `verification-before-completion`).
 
 ### Methodology inspiration (no code or content copied)
 
 Several capabilities reimplement **methodology** (ideas/facts, which are not copyrightable) in
 original wording — no text or code was copied from these sources:
 
+- **`be-ambitious`** (from a prompt shared by Felix Rieseberg) and an anonymous community post on
+  ambitious prompting: the unasked-for expert move, starting from raw material, an outside check,
+  and ignoring human-team phasing, in `/spec`'s "Look past the obvious version" step.
+- **claude-ready** ([`shifulegend/claude-ready`](https://github.com/shifulegend/claude-ready), MIT): recording the
+  fastest check commands and the end-to-end surface, flagging unguarded write tools, and naming
+  what cloud sessions don't load, in `/setup`'s agent-readiness section.
 - **Trail of Bits** ([`trailofbits/skills`](https://github.com/trailofbits/skills), **CC-BY-SA-4.0**):
   the differential-review discipline in the `code-reviewer` agent + `security-reviewer`, the `variant-analysis`
   skill, and the agent-action audit in `llm-security`. Their CC-BY-SA text was deliberately **not**

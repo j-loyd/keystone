@@ -5,13 +5,21 @@ description: Decide how to land completed work — merge, PR, or discard. Use wh
 
 # Finishing a Development Branch
 
-**Core principle:** verify tests → detect the workspace → present options → execute the choice
-→ clean up only what you own.
+**Core principle:** verify tests → offer `/preflight` → detect the workspace → present options →
+execute the choice → clean up only what you own.
 
 ### Step 1: Verify tests, detect the workspace
 
 Run the project's test suite first (`verification-before-completion` — read the whole output).
 Failing → show the failures and stop; don't offer merge or PR on a red suite.
+
+**Then stop and offer `/preflight`, before any push, merge or PR.** Do this even when the user has
+already said "open the PR": that picks how to land the work, not whether to review it first. Offer
+once, as the only question you ask, and wait for the answer. A no is fine: carry on.
+
+Skip the offer only when `/preflight` has already reviewed the change as it stands, the user has
+already turned it down, or the change can't alter how anything behaves beyond one small, obvious fix
+(a typo, docs, a one-line correction).
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
@@ -102,6 +110,7 @@ Options 2 and 3 always preserve the worktree. For 1 and 4:
 
 ## Red flags
 
+- Pushing or opening a PR without having offered `/preflight`, because the user had already picked the PR
 - Merging or opening a PR on a failing suite, or skipping the test run on the merged result
 - Deleting work without the typed `discard` confirmation
 - Checking out a branch in the main checkout over uncommitted work
