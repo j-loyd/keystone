@@ -139,7 +139,7 @@ for (const name of ["spec", "clearance", "implement", "preflight", "grilling"]) 
     const text = fs.readFileSync(path.join(ROOT, "plugins/keystone/skills", name, "SKILL.md"), "utf8");
     const [, frontmatter, body] = text.split(/^---$/m);
     assert.match(frontmatter, /once\b.*\bas your only closing question/);
-    // /keystone sorts skills by this phrase; grilling also starts when the user asks to be grilled.
+    // grilling has no "Ask first" here: it also starts when the user asks to be grilled.
     if (name !== "grilling") assert.match(frontmatter, /Ask first/);
     assert.match(body, /Didn't come from the user\? Ask first\./);
     assert.match(body, /With nobody to ask,\s+don't start/);

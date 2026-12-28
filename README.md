@@ -43,23 +43,11 @@ way when a plan leaves big choices open.
 
 | Group       | Skills                                                                                                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start       | `/keystone` — not sure which command? It reads every skill's description and recommends one, with what usually comes next. `/keystone list` shows them all |
 | Build       | `/spec` (idea → spec → tickets) · `/clearance` (do we need to build this? retire, reuse, extend, platform, merge, or build the minimum, with evidence) · `/implement` (tickets → integration branch) · `/setup` (tracker, domain docs, and how agents check their work, once per repo) · `/challenge` (fresh-eyes assumption red-team) |
 | Review & QA | `/app-security` (web, API, and LLM/agent review; a full audit when you ask for one) · `/audit` (whole-repo over-engineering scan, plus the deferred-shortcut markers) |
 | Ship        | `/preflight` (never auto-commits; dispatches adversarial `code-reviewer` agents, two in parallel for high-risk changes, then judges their findings itself; pins the result to the exact staged tree and re-reviews every fix). Named so it doesn't collide with Claude Code's built-in `/ship`, which commits, pushes, and opens a PR |
 | Continuity  | `/handoff` (resume note, mid-task) · `/pickup` (resume) — the blessed `/handoff` → `/clear` → `/pickup` flow                                   |
-| Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. · `/correct` — turn a mistake agents keep repeating into a check that makes it impossible (structure → types → lint → test, prose last), proven to fail on a real past instance |
-| Safety      | `/guard` — see below                                                                                                                            |
-
-`/guard` modes (one skill; it replaces the separate freeze, careful, and unfreeze commands from 0.x):
-
-| Run | Effect |
-| --- | --- |
-| `/guard` or `/guard on [dir]` | fence Edit/Write to `dir` (default: current directory) **and** confirm destructive shell commands |
-| `/guard freeze [dir]` | fence edits only |
-| `/guard careful [on\|off]` | destructive-command confirmation only |
-| `/guard off` | lift both (always asks first) |
-| `/guard status` | show the current state |
+| Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. |
 
 ### How to build a feature: `/spec`
 
@@ -183,9 +171,7 @@ It brings a source-first **full-audit mode**: a coverage ledger, independent ver
 every finding, and schema-validated `findings.json` / `REPORT.md` artifacts. keystone's full security audit offers to hand
 off to it when it's installed, and adds what it leaves out: STRIDE, OWASP labels, rotate-first
 secret handling, and the scanner sweep. keystone's rules override its supply-chain doctrine,
-so third-party skills, plugins, and MCP servers stay in scope as a trust boundary. While a
-`/guard` freeze is on, its default output directory (`~/security-audit-skill/`) is fenced off,
-so lift the freeze for the run or pick a git-ignored directory inside the repo.
+so third-party skills, plugins, and MCP servers stay in scope as a trust boundary.
 
 ### Trail of Bits
 

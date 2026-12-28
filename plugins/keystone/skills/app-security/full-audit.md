@@ -42,10 +42,7 @@ When you hand off, keystone's rules still apply on top of it:
   boundary. keystone's doesn't. A skill or MCP tool description is text the model reads and
   acts on ([llm-agents.md](./llm-agents.md), LLM03 tool poisoning), so audit what each one can
   make the agent do.
-- **Expect friction from keystone's guard.** A freeze (`/guard freeze` or `/guard on`) denies
-  Edit/Write to its default output directory under `~/security-audit-skill/`. Lift the freeze
-  for the run (`/guard off`), or have the user pick an output directory inside the target that
-  git ignores, which its rules allow. guard.js also denies reads of `.env`, `.npmrc`, and other
+- **Expect friction from keystone's guard.** guard.js denies reads of `.env`, `.npmrc`, and other
   secret files. Record those as needs-validation, never as clean. Without an OS-enforced sandbox
   its rules forbid running target code, so expect most behavioral checks to land in
   `needs_validation`.
