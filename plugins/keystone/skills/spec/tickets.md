@@ -31,7 +31,7 @@ Look for opportunities to prefactor: "make the change easy, then make the easy c
   vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
-- Any prefactoring comes first, after the `Proof:` ticket when step 4 asks for one (a `Proof:` ticket
+- Any prefactoring comes first, after the `Proof:` ticket when `/spec` asks for one (a `Proof:` ticket
   is a throwaway-sized check, so it doesn't have to cut through every layer)
 
 </vertical-slice-rules>
