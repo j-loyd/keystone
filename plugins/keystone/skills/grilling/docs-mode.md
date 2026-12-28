@@ -1,8 +1,8 @@
 # Docs mode
 
-The interview runs as [SKILL.md](SKILL.md) describes, with the `domain-modeling` skill loaded
-alongside to keep the glossary and ADRs current. This file adds where to ground the interview,
-which source wins when they disagree, and when the session is actually done.
+The interview runs as [SKILL.md](SKILL.md) describes. This file adds where to ground it, how to keep
+the glossary and ADRs current, which source wins when they disagree, and when the session is
+actually done.
 
 ## Ground the interview before the first round
 
@@ -10,8 +10,9 @@ Read what the repo already says, so questions target real gaps instead of re-der
 codebase:
 
 - **`GLOSSARY.md`** (or `GLOSSARY-MAP.md` and the per-context glossaries) and **`docs/adr/`** in
-  the area the plan touches. If only a legacy `CONTEXT.md` exists, treat it as the glossary and
-  offer `git mv CONTEXT.md GLOSSARY.md`.
+  the area the plan touches. If only a legacy `CONTEXT.md` (or `CONTEXT-MAP.md`) exists, treat it as
+  the glossary and offer the rename once: `git mv CONTEXT.md GLOSSARY.md`
+  (and `git mv CONTEXT-MAP.md GLOSSARY-MAP.md`). Never create a second glossary beside it.
 - **A codebase map, if the repo has one.** `docs/codebase/INDEX.md` plus its sibling
   docs (`STACK.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `INTEGRATIONS.md`,
   `TESTING.md`, `CONCERNS.md`) hold a **structural** snapshot: where things live, established
@@ -22,6 +23,27 @@ codebase:
 The map documents **structure**; `GLOSSARY.md` documents **vocabulary**. Keep the two separate: a
 term earns a place in `GLOSSARY.md` because it's part of the domain language, not because
 `docs/codebase/ARCHITECTURE.md` happens to mention it.
+
+## Keep the glossary and ADRs current
+
+This applies during an interview, and on its own when the user just wants a term or decision recorded.
+
+- **Challenge conflicting terms** as soon as they come up: "Your glossary defines 'cancellation' as
+  X, but you seem to mean Y. Which is it?"
+- **Sharpen fuzzy ones.** Propose one precise term for a vague or overloaded word: "You're saying
+  'account': do you mean the Customer or the User? Those are different things."
+- **Test the boundaries** with invented edge-case scenarios that force a precise answer about where
+  one concept ends and the next begins.
+- **Check claims against the code.** "Your code cancels entire Orders, but you just said partial
+  cancellation is possible. Which is right?"
+- **Write each term down when it settles**, not in a batch at the end, in the format of
+  [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md). The glossary holds meanings only: no implementation
+  details, spec, or scratch notes.
+- **Offer an ADR sparingly**: only when the decision passes all three tests in
+  [ADR-FORMAT.md](ADR-FORMAT.md) (hard to reverse, surprising without context, a real trade-off).
+
+Create files only when there is something to write. In a repo with a `GLOSSARY-MAP.md`, system-wide
+decisions go in the root `docs/adr/` and a context's own in `src/<context>/docs/adr/`.
 
 ## Precedence when sources disagree
 

@@ -1,13 +1,7 @@
----
-name: to-tickets
-description: Break a spec, plan, or the current conversation into tracer-bullet tickets, each declaring its blocking edges, and publish them to the configured tracker (one local file per ticket by default). Use when the user runs /to-tickets, or when /spec reaches its tickets step.
-disable-model-invocation: true
----
+# Writing tickets
 
-# To Tickets
-
-Break a spec, plan, or conversation into **tickets**: tracer-bullet vertical slices, each
-declaring the tickets that **block** it.
+Step 4 of [SKILL.md](SKILL.md): break a spec, plan, or conversation into **tickets**, tracer-bullet
+vertical slices that each declare the tickets that **block** them.
 
 Read `docs/agents/issue-tracker.md` if it exists (written by `/setup`). If it doesn't, use the
 local tracker below and mention `/setup` once.
@@ -37,7 +31,7 @@ Look for opportunities to prefactor: "make the change easy, then make the easy c
   vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
-- Any prefactoring comes first, after the `Proof:` ticket when `/spec` asks for one (a `Proof:` ticket
+- Any prefactoring comes first, after the `Proof:` ticket when step 4 asks for one (a `Proof:` ticket
   is a throwaway-sized check, so it doesn't have to cut through every layer)
 
 </vertical-slice-rules>

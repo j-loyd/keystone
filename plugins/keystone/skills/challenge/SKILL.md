@@ -38,9 +38,8 @@ doc satisfies its contract. Withhold the conclusion even when you're sure of it 
 then, since that's when you most want the confirmation. Where the harness allows, run the reviewer
 on a **different model tier** than the author to decorrelate the biases — concretely, where the
 dispatch primitive takes a per-dispatch model override (e.g. Claude Code's Agent tool), set the
-reviewer one tier **above** the session model (the tier ladder lives in
-`designing-agent-systems`); a top-tier adjudication seat is exactly the spend that skill reserves
-top-tier models for. A different tier decorrelates less than a different **family** —
+reviewer one tier **above** the session model; a one-off judgment like this is what the top tier
+is for. A different tier decorrelates less than a different **family** —
 same-family models share training-shaped blind spots, which is why the cross-provider hop
 below exists. If no subagent primitive exists, the fallback is to re-open the doc cold in
 a new session and run the same moves — always do at least that much.

@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, uses any 'grill' trigger phrases, wants to be quizzed on a plan, or have an approach challenged against decisions already recorded in ADRs and the glossary, updating those docs as you settle things, or asks for an outcome doc. Offer it, once and as your only closing question, when their plan leaves choices open that would change what gets built.
+description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to be grilled or quizzed on a plan, stress-test their thinking, or check a design against recorded decisions or the domain model; settles codebase terminology (which word to standardize on); edits the glossary (GLOSSARY.md); writes an ADR (architecture decision record); or asks for an outcome doc. Offer an interview, once and as your only closing question, when their plan leaves choices open that would change what gets built.
 ---
 
 **Didn't come from the user? Ask first.** If they didn't ask to be grilled, offer it once, as the
@@ -39,6 +39,10 @@ The session is done when the frontier is empty: every branch of the design tree 
 When the plan touches a repo with a `GLOSSARY.md` or ADRs, or the user asks to grill against the
 docs, follow [docs-mode.md](docs-mode.md): ground the questions in what the repo already says,
 surface conflicts between code and docs, and update the glossary and ADRs as decisions settle.
+
+**No interview needed** when the user only wants a term settled, a glossary entry, or an ADR: don't
+offer one. Follow "Keep the glossary and ADRs current" in [docs-mode.md](docs-mode.md) and ask only
+what the entry needs.
 
 ## Outcome mode
 
