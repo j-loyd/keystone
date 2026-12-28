@@ -64,7 +64,8 @@ a repeated mistake into a check remains, in `wrap`. These moved with their prove
 `app-security/api-top-10.md`; `llm-security` → `app-security/llm-agents.md`; `cso` →
 `app-security/full-audit.md`; and `variant-analysis` → `app-security/variant-analysis.md`. The entries
 in this file keep the original names. Ideas they place in `/qa`, `/debt`,
-`/investigate`, `/keystone`, `designing-agent-systems`, or `long-running-agents` went with those skills, except the shortcut marker (`agents/implementer.md`, `audit`)
+`/investigate`, `/keystone`, `designing-agent-systems`, or `long-running-agents` went with those skills, except the shortcut marker (`agents/implementer.md`, `audit`),
+the spending ceiling and spend-rate breaker (`app-security/llm-agents.md`),
 and the secret-redaction rule (now in `agents/implementer.md` and `verification-before-completion`).
 
 ### Methodology inspiration (no code or content copied)
