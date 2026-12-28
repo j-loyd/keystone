@@ -10,7 +10,7 @@ capability** across four layers:
   (`/clearance`), outcome docs every step is judged against, and an over-engineering gut check;
   worktrees, verification, review.
 - **Domain language** — a GLOSSARY.md glossary + ADRs, grilling, deep-module design vocabulary.
-- **Workflows** — challenge, cso, preflight, wrap.
+- **Workflows** — challenge, audit, preflight, handoff/pickup, wrap.
 - **Harness & judgment** — tiered model routing, security review, and the
   instinct/memory/security-hook harness.
 
@@ -24,11 +24,11 @@ Design is intentionally **out of scope** — the `impeccable` suite stays a sepa
 
 ```
 plugins/keystone/
-├── skills/      27 skills: 16 that start on their own (verification + agent/loop design + domain language + security +
-│                challenge/audit + git + wrap/pickup), 4 ask-first (spec, clearance, implement, preflight) and
-│                7 user-only (keystone, to-tickets, setup, cso, handoff, guard, correct — no context cost until you run them)
+├── skills/      18 skills: 12 that start on their own (verification, review feedback, grilling, module design,
+│                security, challenge/audit, git, wrap/pickup), 4 ask-first (spec, clearance, implement, preflight)
+│                and 2 user-only (setup, handoff — no context cost until you run them)
 ├── agents/      the crew: implementer · code-reviewer · security-reviewer
-├── hooks/       instincts.js · guard.js (+ guard-state.js, patch-paths.js) · scan.js · notify.js · learnings.js + hooks.json
+├── hooks/       instincts.js · guard.js (+ patch-paths.js) · scan.js · notify.js · learnings.js + hooks.json
 └── templates/   handoffs/README.md (the continuity index seed)
 templates/       INSTINCTS.md · MEMORY.md · GLOSSARY.md · adr/
 ```
@@ -86,23 +86,20 @@ way when a plan leaves big choices open.
   track the current model in each tier; keystone never pins a model ID or a price. If your account
   lacks a tier, Claude Code falls back to the newest model you can use in that family, or to the
   parent's model (on Microsoft Foundry it errors instead). To force one model for every subagent, set `CLAUDE_CODE_SUBAGENT_MODEL` plus
-  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. The ladder, and how to resolve current IDs and prices for
-  your own agent systems, live in `designing-agent-systems`. Codex setup is under
+  `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Codex setup is under
   [Model tiers on Codex](#model-tiers-on-codex).
-- **Agent & loop design (first-class)** — `designing-agent-systems` (the design rubric +
-  note before any agent code), with a long-running reference (iteration contract, stuck
-  detection, budget enforcement on top of the harness's `/goal` / `/loop` / `/schedule`) —
-  harness-neutral and model-agnostic.
-- **Security (first-class)** — three skills: `app-security` (OWASP 2025, source→sink
-  methodology), `api-security` (full OWASP API Top 10:2023 — REST/GraphQL/webhooks), and
-  `llm-security` (OWASP LLM Top 10:2025); the `security-reviewer` agent (traces +
+- **Agents only where they earn it** — before planning an AI agent, `/spec` asks whether plain code
+  would do, defaults to one agent, and checks the provider's current docs instead of designing from
+  memory.
+- **Security (first-class)** — one skill, `app-security` (OWASP 2025, source→sink methodology),
+  that loads the full OWASP API Top 10:2023 (REST/GraphQL/webhooks) and OWASP LLM Top 10:2025
+  checklists when they apply; the `security-reviewer` agent (traces +
   adversarially verifies, confirmed / needs validation), the full audit you ask for, and the always-on
   `scan.js` injection tripwire + `guard.js` secret/dangerous-sink blocks. The `code-reviewer`
   agent is **diff-aware** — git-history regression detection, blast-radius caller counts, and
   risk-scaled depth.
 - **Instincts** — `INSTINCTS.md` rules fire at SessionStart via `guard.js`'s sibling
-  `instincts.js`; `guard.js` enforces secret-file/dangerous-command blocks plus the
-  opt-in freeze/careful boundary.
+  `instincts.js`; `guard.js` enforces secret-file/dangerous-command blocks.
 - **Deliberate continuity** — the blessed flow is **`/handoff` → `/clear` → `/pickup`**
   (deliberate, _not_ compaction-driven). `/handoff` writes a four-field resume note to
   `docs/handoffs/<date>.md` and appends a row to `docs/handoffs/README.md`, the repo continuity
@@ -176,7 +173,7 @@ so third-party skills, plugins, and MCP servers stay in scope as a trust boundar
 ### Trail of Bits
 
 keystone owns the **judgment layer** — stack-tuned + LLM security knowledge
-(`app-security` with its variant hunt, `api-security`, `llm-security`) and the integration
+(`app-security`, with its variant hunt and its API and LLM checklists) and the integration
 glue (the full security audit, `security-reviewer`, `scan.js`). It deliberately does **not** ship thin
 wrappers around external scanners. For the **tool-heavy / deep-research layer**, install
 Trail of Bits' maintained skills (CC-BY-SA-4.0 — installed alongside, not vendored, so

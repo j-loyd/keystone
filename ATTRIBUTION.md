@@ -56,9 +56,14 @@ and changelog rules now live in `/preflight`), the `simplifying-code` skill and 
 
 **In 2.0.0:** `qa`, `investigate`, `debt`, `brief`, `onboard-codebase`, and
 `improve-codebase-architecture` were removed as unused; the shortcut-marker scan from `debt` lives on
-in `audit`. Three skills became reference files with their provenance unchanged: `grill-with-docs` →
-`grilling/docs-mode.md`, `long-running-agents` → `designing-agent-systems/long-running.md`, and
-`variant-analysis` → `app-security/variant-analysis.md`. The entries in this file keep the original names. Ideas they place in `/qa`, `/debt`, or
+in `audit`. The `keystone`, `correct`, `guard`, `designing-agent-systems`, and `long-running-agents`
+skills were removed too, with the edit freeze and careful mode; of `correct`, only the idea of turning
+a repeated mistake into a check remains, in `wrap`. These moved with their provenance unchanged:
+`grill-with-docs` and `domain-modeling` → `grilling/docs-mode.md`, with `GLOSSARY-FORMAT.md` and
+`ADR-FORMAT.md` beside it; `to-tickets` → `spec/tickets.md`; `api-security` →
+`app-security/api-top-10.md`; `llm-security` → `app-security/llm-agents.md`; `cso` →
+`app-security/full-audit.md`; and `variant-analysis` → `app-security/variant-analysis.md`. The entries
+in this file keep the original names. Ideas they place in `/qa`, `/debt`, or
 `/investigate` went with those skills, except the shortcut marker (`agents/implementer.md`, `audit`)
 and the secret-redaction rule (now in `agents/implementer.md` and `verification-before-completion`).
 

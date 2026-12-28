@@ -6,12 +6,20 @@ All notable changes to keystone are recorded here.
 
 ### Removed
 
-- **Nine skills fewer, 36 to 27, cut by real usage.** Gone: `/qa`, `/investigate`, `/debt`, `/brief`,
-  `/onboard-codebase`, and `improve-codebase-architecture`. `audit` now lists deferred-shortcut
-  markers. Merged as reference files that load only when needed: `grill-with-docs` into `grilling`
-  (docs mode), `long-running-agents` into `designing-agent-systems`, and `variant-analysis` into
-  `app-security`. If you call any of these by name, in a prompt, script, or `CLAUDE.md`, switch to
-  the skill named here or drop the reference.
+- **Half the skills, 36 to 18.** If you call any of these by name, in a prompt, script, or `CLAUDE.md`,
+  switch to the skill named here or drop the reference.
+  - **Folded into another skill**, as reference files that load only when needed:
+    `api-security`, `llm-security`, `variant-analysis`, and `/cso` into `app-security` (ask it for a
+    full security audit to get what `/cso` did); `/to-tickets` into `/spec` (ask it for just the
+    tickets); `grill-with-docs` and `domain-modeling` into `grilling`.
+  - **Gone:** `/keystone`, `/correct`, `/guard`, `/qa`, `/investigate`, `/debt`, `/brief`,
+    `/onboard-codebase`, `improve-codebase-architecture`, `designing-agent-systems`, and
+    `long-running-agents`. `audit` now lists deferred-shortcut markers, `/wrap` proposes a check for a
+    mistake that keeps coming back, and `/spec` asks whether an agent is needed before planning one.
+- **The edit freeze and careful mode are gone with `/guard`.** If you had one switched on, it stops
+  applying when you update: the saved file, `~/.claude/keystone-guard.json`, and
+  `KEYSTONE_GUARD_FILE` are no longer read, and you can delete the file. The always-on blocks for
+  secret files and dangerous commands are unchanged.
 
 ### Changed
 
