@@ -316,7 +316,7 @@ Seed tasks · rubric · end-state assertions
 
 ## Integration
 
-- Before `/spec` (user-run): the design note feeds the spec.
+- Before `/spec`: the design note feeds the spec.
 - [long-running.md](long-running.md) — read it for any run that outlives one context window: loop modes, iteration contract, stuck detection, budget enforcement.
 - `llm-security` — the agent attack surface (prompt injection, tool trust, excessive agency).
 - `challenge` — stress-test the design note itself before building from it.

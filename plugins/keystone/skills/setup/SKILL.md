@@ -75,10 +75,13 @@ touched path, read by `/clearance`, `/spec`, `/preflight`, and the reviewer. Off
 route list, a component index). Create only what the user accepts; an empty scaffold is noise.
 
 **E. Agent readiness.** An agent that can't check its own work needs the user to do it. Show what
-exploration found and ask once whether to record it:
+exploration found, list the exact commands you'd run, and ask once: run these to check them, then
+record what works?
 
-- **Commands**: the exact single-file test, typecheck, and lint commands, fastest first. Run each
-  once to confirm it works; list one that fails as broken instead of recording it.
+- **Commands**: the exact single-file test, typecheck, and lint commands, fastest first. After
+  the user says yes, run each once to confirm it works; list one that fails as broken instead of
+  recording it. Never run one whose script changes source files, installs, or touches a live service:
+  tell the user it's untested and leave it out.
 - **End-to-end check**: how to launch the app and see a change work. In Claude Code, point the user
   to the built-in `/verify`, which records its own recipe for the repo, or `/run-skill-generator`
   when launch takes several steps; don't write a competing skill. Elsewhere, record the steps in the

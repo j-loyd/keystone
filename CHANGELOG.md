@@ -2,7 +2,7 @@
 
 All notable changes to keystone are recorded here.
 
-## [Unreleased]
+## [2.0.0] — 2026-12-28
 
 ### Removed
 
@@ -10,14 +10,15 @@ All notable changes to keystone are recorded here.
   `/onboard-codebase`, and `improve-codebase-architecture`. `audit` now lists deferred-shortcut
   markers. Merged as reference files that load only when needed: `grill-with-docs` into `grilling`
   (docs mode), `long-running-agents` into `designing-agent-systems`, and `variant-analysis` into
-  `app-security`.
+  `app-security`. If you call any of these by name, in a prompt, script, or `CLAUDE.md`, switch to
+  the skill named here or drop the reference.
 
 ### Changed
 
 - **Keystone offers the big steps instead of waiting for you to remember them.** `/spec`,
   `/clearance`, `/implement`, and `/preflight` used to run only when typed. Now the agent offers one,
-  once, as its only closing question, when it fits (`/preflight` before a pull or merge request, for example) and is told to wait
-  for your yes. `grilling` is offered when a plan leaves choices open that would change what gets
+  once, as its only closing question, when it fits, and is told to wait for your yes. Asking to open a
+  pull request gets a `/preflight` offer first, except for small, obvious fixes. `grilling` is offered when a plan leaves choices open that would change what gets
   built. `/preflight` no longer pre-approves shell commands or edits, so you may see more permission
   prompts.
 - **Review findings must matter, not just be possible.** Outside safety boundaries and data loss, a
@@ -26,7 +27,8 @@ All notable changes to keystone are recorded here.
   happening go to the user to decide.
 - **Bigger builds prove themselves first.** When `/spec` produces more than a few tickets, the first
   is the simplest version that could work, run on a real example and compared with what's used
-  today. `/implement` stops there and asks whether the rest is still needed.
+  today. `/implement` stops there and asks whether the rest is still needed; if not, it drops the remaining
+  tickets and reviews what landed.
 - **`/setup` checks agent readiness.** It finds and tries the repo's fastest test, typecheck, and lint
   commands, works out how a change can be checked end to end (pointing to Claude Code's built-in
   `/verify`), and reports write-capable tools with no permission rule.

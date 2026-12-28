@@ -10,7 +10,7 @@ capability** across four layers:
   (`/clearance`), outcome docs every step is judged against, and an over-engineering gut check;
   worktrees, verification, review.
 - **Domain language** — a GLOSSARY.md glossary + ADRs, grilling, deep-module design vocabulary.
-- **Explicit workflows** — challenge, cso, preflight, wrap.
+- **Workflows** — challenge, cso, preflight, wrap.
 - **Harness & judgment** — tiered model routing, security review, and the
   instinct/memory/security-hook harness.
 

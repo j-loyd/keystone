@@ -189,7 +189,7 @@ tickets, go back to step 3 before publishing them.
 
 More than a few tickets? Title the first one `Proof: …` and have it block the rest: the simplest
 version that could work (often one script or one agent call), run on a real example and compared
-with what's used today.
+with what's used today. Skip it for a wide mechanical refactor, where there's nothing to prove.
 
 ## 5. Hand off
 

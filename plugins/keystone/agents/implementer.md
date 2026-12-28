@@ -58,6 +58,8 @@ need one, report `NEEDS_CONTEXT` with the conflict instead of choosing.
      mark it `UNVERIFIED: <what wasn't confirmed>` — in the code and in your report — rather
      than hedging in prose that reads as confidence.
 5. **Verify before claiming.** Run the actual tests/build; read the output. No "should pass."
+   - **Redact secrets in anything you quote or save.** Logs, HAR files, and env dumps carry tokens and
+     auth headers: write `<REDACTED>` in their place.
    - **Report the red, not just the green.** Your evidence carries the actual failing-then-passing
      output for load-bearing tests. "I wrote the test first" with no output is a claim, not proof.
    - **Name what was watched fail**, concretely ("3 new tests, each red then green"), not a

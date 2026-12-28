@@ -37,7 +37,8 @@ Look for opportunities to prefactor: "make the change easy, then make the easy c
   vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
-- Any prefactoring comes first
+- Any prefactoring comes first, after the `Proof:` ticket when `/spec` asks for one (a `Proof:` ticket
+  is a throwaway-sized check, so it doesn't have to cut through every layer)
 
 </vertical-slice-rules>
 
@@ -94,8 +95,8 @@ not a layer-by-layer implementation list.
 
 </local-ticket-template>
 
-**Status values** (local tracker): `ready-for-agent`, then `in-progress`, then `done`. The **frontier** is
-every ticket that isn't `done` and whose blockers are all `done`. `/implement` and `/pickup` read
+**Status values** (local tracker): `ready-for-agent`, then `in-progress`, then `done` (`done (dropped)` when the
+user decides it isn't needed). The **frontier** is every ticket that isn't `done` and whose blockers are all `done`. `/implement` and `/pickup` read
 these exact strings.
 
 In either form, avoid file paths and code snippets (they go stale), except a prototype snippet

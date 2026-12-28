@@ -51,14 +51,16 @@ scratch), and the
 `code-reviewer`, `implementer`, and `security-reviewer` agents. Removed in 1.0: the `git-workflow` skill (its version-bump
 and changelog rules now live in `/preflight`), the `simplifying-code` skill and `/simplify` command
 (superseded by the built-in `/simplify`; behavior-preservation moved into
-`verification-before-completion`), the `planner` and `qa` agents (the `/qa` browser-testing command stays), and the `/context-budget`, `/pause`,
+`verification-before-completion`), the `planner` and `qa` agents (the `/qa` browser-testing command stayed until 2.0.0), and the `/context-budget`, `/pause`,
 `/research-notes`, and `/challenge` commands (`/challenge` is now the `challenge` skill).
 
-**After 1.0.5:** `qa`, `investigate`, `debt`, `brief`, `onboard-codebase`, and
+**In 2.0.0:** `qa`, `investigate`, `debt`, `brief`, `onboard-codebase`, and
 `improve-codebase-architecture` were removed as unused; the shortcut-marker scan from `debt` lives on
 in `audit`. Three skills became reference files with their provenance unchanged: `grill-with-docs` →
 `grilling/docs-mode.md`, `long-running-agents` → `designing-agent-systems/long-running.md`, and
-`variant-analysis` → `app-security/variant-analysis.md`. The rows above keep the original names.
+`variant-analysis` → `app-security/variant-analysis.md`. The entries in this file keep the original names. Ideas they place in `/qa`, `/debt`, or
+`/investigate` went with those skills, except the shortcut marker (`agents/implementer.md`, `audit`)
+and the secret-redaction rule (now in `agents/implementer.md` and `verification-before-completion`).
 
 ### Methodology inspiration (no code or content copied)
 

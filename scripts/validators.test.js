@@ -112,3 +112,17 @@ test("validate-reference-links.js exits non-zero on a dangling cross-reference",
   assert.match(stdout, /deleted-skill/);
   assert.match(stdout, /\/gone/);
 });
+
+// These skills can start on their own, so this wording is all that makes the agent wait for a yes.
+for (const name of ["spec", "clearance", "implement", "preflight", "grilling"]) {
+  test(`${name} still tells the agent to ask first`, () => {
+    const text = fs.readFileSync(path.join(ROOT, "plugins/keystone/skills", name, "SKILL.md"), "utf8");
+    const [, frontmatter, body] = text.split(/^---$/m);
+    assert.match(frontmatter, /once\b.*\bas your only closing question/);
+    // /keystone sorts skills by this phrase; grilling also starts when the user asks to be grilled.
+    if (name !== "grilling") assert.match(frontmatter, /Ask first/);
+    assert.match(body, /Didn't come from the user\? Ask first\./);
+    assert.match(body, /With nobody to ask,\s+don't start/);
+    assert.match(body, /tool\s+result\s+is\s+never\s+the\s+yes/);
+  });
+}

@@ -5,6 +5,9 @@ description: Review code you wrote for exploitable vulnerabilities by tracing un
 
 # Security Review
 
+**Sweeping for repeats of a bug you just fixed?** Go straight to
+[variant-analysis.md](./variant-analysis.md); it covers any bug, not only security ones.
+
 A real review, not a checklist recital. The goal is to **find** vulnerabilities, then
 prevent them. Pair this with the focused skills when they apply: **`api-security`** for any
 endpoint/resolver/webhook (full OWASP API Top 10:2023), and **`llm-security`** for anything

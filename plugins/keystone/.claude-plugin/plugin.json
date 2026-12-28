@@ -1,8 +1,8 @@
 {
   "name": "keystone",
   "displayName": "Keystone",
-  "description": "Repo-agnostic Claude Code kit: instincts + security hooks, a /spec → tickets → /implement pipeline, a domain-language layer (GLOSSARY.md + ADRs), security review, and explicit user-only workflows (/preflight, /cso, /guard, ...).",
-  "version": "1.0.5",
+  "description": "Repo-agnostic Claude Code kit: instincts + security hooks, a /spec → tickets → /implement pipeline, a domain-language layer (GLOSSARY.md + ADRs), security review, ask-first workflows (/spec, /implement, /preflight), and user-only ones (/cso, /guard, ...).",
+  "version": "2.0.0",
   "author": {
     "name": "Jordan Loyd"
   },
