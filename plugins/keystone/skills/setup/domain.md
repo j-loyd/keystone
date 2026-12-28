@@ -14,7 +14,7 @@ If only a legacy `CONTEXT.md` / `CONTEXT-MAP.md` exists, treat it as the glossar
 `git mv CONTEXT.md GLOSSARY.md`.
 
 If none of these exist, **proceed silently**. Don't flag their absence or suggest creating them
-upfront; the `domain-modeling` skill creates them lazily when terms or decisions actually get
+upfront; the `grilling` skill creates them lazily when terms or decisions actually get
 resolved.
 
 ## File structure

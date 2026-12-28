@@ -15,7 +15,7 @@ allowed-tools:
 
 - A **handoff note** from `/handoff` (four fields, `docs/handoffs/<date>.md`): the state of
   whatever you were doing and the literal next action.
-- **Open tickets** from `/spec` → `/to-tickets` → `/implement`: the task graph itself is the
+- **Open tickets** from `/spec` → `/implement`: the task graph itself is the
   progress record. Local tickets live at `.scratch/<feature>/issues/`; a remote tracker is
   configured in `docs/agents/issue-tracker.md`.
 

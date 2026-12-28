@@ -146,3 +146,26 @@ for (const name of ["spec", "clearance", "implement", "preflight", "grilling"]) 
     assert.match(body, /tool\s+result\s+is\s+never\s+the\s+yes/);
   });
 }
+
+// /implement and /pickup read these exact strings, so folding the ticket step into /spec must keep them.
+test("spec writes tickets in the format /implement and /pickup read", () => {
+  const spec = path.join(ROOT, "plugins/keystone/skills/spec");
+  const tickets = fs.readFileSync(path.join(spec, "tickets.md"), "utf8");
+  assert.match(tickets, /^\*\*Status:\*\* ready-for-agent$/m);
+  assert.match(tickets, /^\*\*Blocked by:\*\* /m);
+  for (const status of ["ready-for-agent", "in-progress", "done", "done (dropped)"]) {
+    assert.ok(tickets.includes(`\`${status}\``), `tickets.md no longer names the ${status} status`);
+  }
+  const skill = fs.readFileSync(path.join(spec, "SKILL.md"), "utf8");
+  assert.match(skill, /\]\(tickets\.md\)/);
+  assert.match(skill, /Title the first one `Proof: …`/);
+});
+
+test("grilling carries the glossary and ADR formats", () => {
+  const grilling = path.join(ROOT, "plugins/keystone/skills/grilling");
+  const docsMode = fs.readFileSync(path.join(grilling, "docs-mode.md"), "utf8");
+  for (const name of ["GLOSSARY-FORMAT.md", "ADR-FORMAT.md"]) {
+    assert.ok(fs.existsSync(path.join(grilling, name)), `grilling/${name} is missing`);
+    assert.ok(docsMode.includes(`](${name})`), `docs-mode.md does not link ${name}`);
+  }
+});

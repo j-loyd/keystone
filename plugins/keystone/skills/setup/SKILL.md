@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Configure a repo for /spec, /to-tickets, and /implement — where tickets live (local .scratch/ files by default; GitHub, GitLab, or Linear optional), the label vocabulary, the domain-doc layout (GLOSSARY.md + ADRs), and how agents check their work here. Use when the user runs /setup, once per repo, or to switch trackers.
+description: Configure a repo for /spec and /implement — where tickets live (local .scratch/ files by default; GitHub, GitLab, or Linear optional), the label vocabulary, the domain-doc layout (GLOSSARY.md + ADRs), and how agents check their work here. Use when the user runs /setup, once per repo, or to switch trackers.
 disable-model-invocation: true
 ---
 
@@ -133,6 +133,6 @@ the same headings. On GitHub or GitLab, create each configured label the tracker
 
 ## 5. Done
 
-Tell the user setup is complete and that `/spec`, `/to-tickets`, `/implement`, and `/pickup` now
+Tell the user setup is complete and that `/spec`, `/implement`, and `/pickup` now
 read these files. They can edit `docs/agents/*.md` directly later; re-run `/setup` only to switch
 trackers or start over.

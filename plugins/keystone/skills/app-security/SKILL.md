@@ -1,6 +1,6 @@
 ---
 name: app-security
-description: Security review of code, APIs, LLM or agent features an attacker could exploit. Use when adding auth, user input, file uploads, secrets, or payments; building an endpoint, GraphQL resolver, webhook, or third-party API call; calling an LLM, exposing internal or delete tools to a model or agent, RAG, or untrusted web pages, documents, or tool results in a prompt; or for "is this secure" or leaked secrets. After a bug fix lands, sweep the codebase for every spot with that bug, issue, or pattern. Full audit or service threat model only if asked.
+description: Security review of code, APIs, and LLM or agent features an attacker could exploit. Use when adding auth, user input, file uploads, secrets, or payments; building an endpoint, GraphQL resolver, webhook, or third-party API call; calling an LLM, exposing internal or delete tools to a model, RAG, or untrusted web pages, documents, or tool results in a prompt; or for "is this secure" or leaked secrets. After a bug fix lands, sweep the codebase for every spot with that bug, issue, or pattern. Full audit or service threat model only if asked.
 ---
 
 # Security Review

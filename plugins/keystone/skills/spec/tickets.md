@@ -1,13 +1,7 @@
----
-name: to-tickets
-description: Break a spec, plan, or the current conversation into tracer-bullet tickets, each declaring its blocking edges, and publish them to the configured tracker (one local file per ticket by default). Use when the user runs /to-tickets, or when /spec reaches its tickets step.
-disable-model-invocation: true
----
+# Writing tickets
 
-# To Tickets
-
-Break a spec, plan, or conversation into **tickets**: tracer-bullet vertical slices, each
-declaring the tickets that **block** it.
+Step 4 of [SKILL.md](SKILL.md): break a spec, plan, or conversation into **tickets**, tracer-bullet
+vertical slices that each declare the tickets that **block** them.
 
 Read `docs/agents/issue-tracker.md` if it exists (written by `/setup`). If it doesn't, use the
 local tracker below and mention `/setup` once.
