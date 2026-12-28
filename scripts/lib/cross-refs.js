@@ -56,8 +56,8 @@ const NOT_REFERENCES = [
     reason: "using-git-worktrees names a generic harness `/worktree` command as one way a host may expose worktrees",
   },
   { name: "tmp", reason: "the /tmp filesystem path (temp-dir fallbacks)" },
-  { name: "v1", reason: "an API route segment (api-security: retire deprecated /v1 endpoints)" },
-  { name: "test", reason: "an API route segment (api-security: debug routes like /test)" },
+  { name: "v1", reason: "an API route segment (app-security's api-top-10.md: retire deprecated /v1 endpoints)" },
+  { name: "test", reason: "an API route segment (app-security's api-top-10.md: debug routes like /test)" },
 ];
 
 const EXEMPT = new Set([

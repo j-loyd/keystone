@@ -10,13 +10,13 @@
   "plugins": [
     {
       "name": "keystone",
-      "description": "The keystone plugin: skills (auto-invoked discipline and domain-language, ask-first workflows like /spec, /implement, and /preflight, and user-only ones like /cso and /guard) and the instincts/guard/scan/notify/learnings harness hooks.",
+      "description": "The keystone plugin: skills (auto-invoked discipline and domain-language, ask-first workflows like /spec, /implement, and /preflight, and user-only ones like /handoff and /guard) and the instincts/guard/scan/notify/learnings harness hooks.",
       "source": "./plugins/keystone",
       "strict": false
     },
     {
       "name": "security-audit",
-      "description": "Optional companion, not part of keystone: Cloudflare's security-audit skill (MIT), pinned to a fixed commit. Adds a source-first full-audit mode with coverage ledgers and schema-validated findings; keystone's /cso can hand off to it. Install separately; never auto-enabled.",
+      "description": "Optional companion, not part of keystone: Cloudflare's security-audit skill (MIT), pinned to a fixed commit. Adds a source-first full-audit mode with coverage ledgers and schema-validated findings; keystone's full security audit can hand off to it. Install separately; never auto-enabled.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/cloudflare/security-audit-skill.git",

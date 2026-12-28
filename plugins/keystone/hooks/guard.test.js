@@ -312,7 +312,7 @@ test("does not skip other plugin files, files outside it, or other tools", () =>
   assert.equal(
     scan.trustedSource({
       tool_name: "Read",
-      tool_input: { file_path: path.join(__dirname, "..", "skills", "llm-security", "SKILL.md") },
+      tool_input: { file_path: path.join(__dirname, "..", "skills", "app-security", "llm-agents.md") },
     }),
     false,
   );

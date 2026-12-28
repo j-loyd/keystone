@@ -43,7 +43,7 @@ triage:
   fails, treat the finding as **Confirmed**. `read` means the reviewer quoted the lines but ran nothing,
   so treat it as **Suspected** and run the check it names. A 9–10 score alone means it quoted the
   causing line, not that the finding is proven.
-- **The security reviewer (`security-reviewer` / `/cso`)** — findings grouped **critical / high / medium / low**,
+- **The security reviewer (`security-reviewer`, or an `app-security` full audit)** — findings grouped **critical / high / medium / low**,
   each with the traced source→sink path and concrete exploit, plus a separate **needs
   validation** list (no severity) and a **hardening** list. The security reviewer already defaults to skepticism
   about its own findings — a needs-validation item means the deciding fact isn't visible in the

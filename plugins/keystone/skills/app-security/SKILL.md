@@ -1,6 +1,6 @@
 ---
 name: app-security
-description: Review code you wrote for exploitable vulnerabilities by tracing untrusted input to dangerous sinks. Use when adding auth, handling user input or file uploads, creating endpoints, working with secrets or payments, and when the user asks "is this secure". Also after a bug fix has landed, to sweep every other spot for more instances of the same bug, issue, or pattern. Reviews source code; use Aikido for dependency and CVE scanning, api-security for endpoint authz depth, llm-security for anything agent- or model-facing.
+description: Security review of code, APIs, LLM or agent features an attacker could exploit. Use when adding auth, user input, file uploads, secrets, or payments; building an endpoint, GraphQL resolver, webhook, or third-party API call; calling an LLM, exposing internal or delete tools to a model or agent, RAG, or untrusted web pages, documents, or tool results in a prompt; or for "is this secure" or leaked secrets. After a bug fix lands, sweep the codebase for every spot with that bug, issue, or pattern. Full audit or service threat model only if asked.
 ---
 
 # Security Review
@@ -9,16 +9,19 @@ description: Review code you wrote for exploitable vulnerabilities by tracing un
 [variant-analysis.md](./variant-analysis.md); it covers any bug, not only security ones.
 
 A real review, not a checklist recital. The goal is to **find** vulnerabilities, then
-prevent them. Pair this with the focused skills when they apply: **`api-security`** for any
-endpoint/resolver/webhook (full OWASP API Top 10:2023), and **`llm-security`** for anything
-touching an LLM/agent (OWASP LLM Top 10). The category lists below are a map, not a tutorial:
-you know what XSS is. What this skill adds is the method, the verdict discipline, and the
-places reviews keep missing.
+prevent them. The category lists below are a map, not a tutorial: you know what XSS is. What this
+skill adds is the method, the verdict discipline, and the places reviews keep missing.
 
-For a **full, source-first audit** of a whole codebase (coverage ledger, independent
-verification of every finding, schema-validated report), the user can run `/cso`, which can
-hand the methodology to Cloudflare's optional `security-audit` skill. Use this skill for code
-you are writing or reviewing now.
+**Read these too when they apply**, in full, before you report:
+
+- **Any endpoint, resolver, webhook receiver, or outbound API call:**
+  [api-top-10.md](./api-top-10.md) (OWASP API Top 10:2023, plus idempotency and SSRF depth).
+- **Anything that calls an LLM, runs an agent loop, gives a model tools, does RAG, or puts
+  untrusted content in a prompt:** [llm-agents.md](./llm-agents.md) (OWASP LLM Top 10:2025).
+
+**Full security audit** (secrets history, supply chain, CI/CD, every OWASP list, STRIDE):
+[full-audit.md](./full-audit.md). Run it only when the user asks for one; you may offer it. For
+code you're writing or reviewing now, stay here.
 
 ## How to review (find, don't just recite)
 
@@ -90,7 +93,8 @@ not the whole category.
   invented or typosquatted dependencies before code exists. **Untrusted MCP servers, skills,
   and plugins are supply chain too.** Watch CI that runs untrusted code with privileges, like
   `pull_request_target` checking out PR code while holding secrets. Full pass: the Trail of
-  Bits **`supply-chain-risk-auditor`** skill (install separately).
+  Bits **`supply-chain-risk-auditor`** skill (install separately). This skill reads source code;
+  use Aikido for dependency and CVE scanning.
 - **A04 Cryptographic Failures.** `argon2id`/`bcrypt` for passwords (better: delegate auth to
   an IdP), a CSPRNG for tokens and ids (never `Math.random()`), vetted libraries only.
 - **A05 Injection.** Parameterized SQL; `execFile`/`spawn` with an arg array, never `exec`
@@ -100,8 +104,8 @@ not the whole category.
 - **A06 Insecure Design.** Business rules enforced server-side. **Race conditions / TOCTOU**:
   check-then-spend must be atomic (a transaction with a row lock, or a conditional update).
   **SSRF is a TOCTOU bug too:** validate the address the socket connects to, not the hostname
-  you checked (full treatment in `api-security` under API7). **Open redirects:** allowlist
-  internal paths or hosts, and block `//evil.com`, `https:/evil.com`, backslashes,
+  you checked (full treatment in [api-top-10.md](./api-top-10.md) under API7).
+  **Open redirects:** allowlist internal paths or hosts, and block `//evil.com`, `https:/evil.com`, backslashes,
   control characters, double encoding, `@`-userinfo, and IDN homographs (compare in punycode).
 - **A07 Authentication Failures.** Verify JWT signature with the expected algorithm (reject
   `alg:none` and alg confusion) plus `exp`/`aud`/`iss`; tokens in httpOnly + Secure + SameSite
@@ -166,9 +170,6 @@ adds a field, opens an export, or sends data to a third party (**an LLM vendor c
 - **File uploads** — validate size + MIME + extension (allowlist), store outside the web
   root / in object storage, and never trust the client-provided content-type alone.
 
-**LLM/agent code present?** Also load the `llm-security` skill (Claude Code: the Skill tool
-with `keystone:llm-security`).
-
 ## Rationalizations
 
 | Rationalization | Reality |
@@ -194,8 +195,6 @@ with `keystone:llm-security`).
 ## Resources
 
 - [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
-- [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
-- [OWASP LLM Top 10:2025](https://genai.owasp.org/llm-top-10/) — via the `llm-security` skill
 - [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
 - [Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill) — optional
   companion for full-audit methodology (keystone marketplace entry `security-audit`)

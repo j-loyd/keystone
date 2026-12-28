@@ -39,4 +39,4 @@ The order the descriptions don't carry (illustrative, not a script):
 - **Stopping mid-task:** `/handoff`, then `/clear`, then `/pickup` in the fresh session.
 - **Done for now:** `/wrap`. A mistake agents keep repeating goes to `/correct`; if it was
   only ever corrected in chat, `/wrap` it first so `/correct` can find it.
-- **Repo health:** `/audit` (over-engineering and deferred shortcuts), `/cso` (security).
+- **Repo health:** `/audit` (over-engineering and deferred shortcuts), `/app-security` (security; ask for a full audit to get one).

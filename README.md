@@ -45,7 +45,7 @@ way when a plan leaves big choices open.
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start       | `/keystone` — not sure which command? It reads every skill's description and recommends one, with what usually comes next. `/keystone list` shows them all |
 | Build       | `/spec` (idea → spec → tickets) · `/clearance` (do we need to build this? retire, reuse, extend, platform, merge, or build the minimum, with evidence) · `/to-tickets` · `/implement` (tickets → integration branch) · `/setup` (tracker, domain docs, and how agents check their work, once per repo) · `/challenge` (fresh-eyes assumption red-team) |
-| Review & QA | `/cso` · `/audit` (whole-repo over-engineering scan, plus the deferred-shortcut markers) |
+| Review & QA | `/app-security` (web, API, and LLM/agent review; a full audit when you ask for one) · `/audit` (whole-repo over-engineering scan, plus the deferred-shortcut markers) |
 | Ship        | `/preflight` (never auto-commits; dispatches adversarial `code-reviewer` agents, two in parallel for high-risk changes, then judges their findings itself; pins the result to the exact staged tree and re-reviews every fix). Named so it doesn't collide with Claude Code's built-in `/ship`, which commits, pushes, and opens a PR |
 | Continuity  | `/handoff` (resume note, mid-task) · `/pickup` (resume) — the blessed `/handoff` → `/clear` → `/pickup` flow                                   |
 | Wrap-up     | `/wrap` — end of a session: one question, a candidate list, you pick what to save (repo lessons, decisions, corrections, drops). The model may offer it at natural stopping points. · `/correct` — turn a mistake agents keep repeating into a check that makes it impossible (structure → types → lint → test, prose last), proven to fail on a real past instance |
@@ -108,7 +108,7 @@ way when a plan leaves big choices open.
 - **Security (first-class)** — three skills: `app-security` (OWASP 2025, source→sink
   methodology), `api-security` (full OWASP API Top 10:2023 — REST/GraphQL/webhooks), and
   `llm-security` (OWASP LLM Top 10:2025); the `security-reviewer` agent (traces +
-  adversarially verifies, confirmed / needs validation), the `/cso` audit, and the always-on
+  adversarially verifies, confirmed / needs validation), the full audit you ask for, and the always-on
   `scan.js` injection tripwire + `guard.js` secret/dangerous-sink blocks. The `code-reviewer`
   agent is **diff-aware** — git-history regression detection, blast-radius caller counts, and
   risk-scaled depth.
@@ -180,7 +180,7 @@ enabled with keystone:
 ```
 
 It brings a source-first **full-audit mode**: a coverage ledger, independent verification of
-every finding, and schema-validated `findings.json` / `REPORT.md` artifacts. `/cso` offers to hand
+every finding, and schema-validated `findings.json` / `REPORT.md` artifacts. keystone's full security audit offers to hand
 off to it when it's installed, and adds what it leaves out: STRIDE, OWASP labels, rotate-first
 secret handling, and the scanner sweep. keystone's rules override its supply-chain doctrine,
 so third-party skills, plugins, and MCP servers stay in scope as a trust boundary. While a
@@ -191,7 +191,7 @@ so lift the freeze for the run or pick a git-ignored directory inside the repo.
 
 keystone owns the **judgment layer** — stack-tuned + LLM security knowledge
 (`app-security` with its variant hunt, `api-security`, `llm-security`) and the integration
-glue (`/cso`, `security-reviewer`, `scan.js`). It deliberately does **not** ship thin
+glue (the full security audit, `security-reviewer`, `scan.js`). It deliberately does **not** ship thin
 wrappers around external scanners. For the **tool-heavy / deep-research layer**, install
 Trail of Bits' maintained skills (CC-BY-SA-4.0 — installed alongside, not vendored, so
 keystone stays MIT):
@@ -207,12 +207,12 @@ keystone stays MIT):
 
 How they fit together:
 
-- `/cso` and `app-security` call into ToB's `static-analysis` + `supply-chain-risk-auditor`
+- `app-security` and its full audit call into ToB's `static-analysis` + `supply-chain-risk-auditor`
   for the automated sweep; keystone does the stack-specific manual depth.
 - `app-security`'s variant analysis → hand off to ToB's `semgrep-rule-creator` to make a finding permanent.
 - ToB's `differential-review` is the deep security diff pass; keystone's `code-reviewer` agent
   already carries the same _methodology_ for everyday reviews.
-- ToB's `agentic-actions-auditor` complements keystone's `llm-security` agent-action audit.
+- ToB's `agentic-actions-auditor` complements the agent-action audit in `app-security`.
 
 Why the split: security rewards currency, and Trail of Bits maintains these against new
 CVEs/techniques — better than keystone maintaining thin copies. keystone keeps what's

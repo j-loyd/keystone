@@ -33,7 +33,7 @@ test("a bare sibling filename resolves against the skill's own directory", () =>
 });
 
 test("a ../ cross-skill link resolves", () => {
-  // cso -> ../app-security/variant-analysis.md is a real one.
+  // challenge -> ../app-security/llm-agents.md is a real one.
   const root = tree({
     "a/SKILL.md": "see [adr](../b/ADR-FORMAT.md)\n",
     "b/ADR-FORMAT.md": "x",

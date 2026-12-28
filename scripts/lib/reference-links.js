@@ -16,8 +16,8 @@
  *     links written for the reader are not mistaken for real references.
  *   - http(s)/mailto targets and pure `#anchor` links are skipped.
  *
- * `../` forms are supported and load-bearing: cso links
- * to ../app-security/variant-analysis.md.
+ * `../` forms are supported and load-bearing: challenge links
+ * to ../app-security/llm-agents.md.
  *
  * Node stdlib only.
  */

@@ -6,9 +6,8 @@ variants.** (Methodology inspired by Trail of Bits; written original.)
 
 ## When to run
 
-Right after: a bug fix, a security finding (from `app-security`/`api-security`/
-`llm-security`/`/cso`), a failing-test root cause, or a code-review issue. Before you mark
-it resolved.
+Right after: a bug fix, a security finding, a failing-test root cause, or a code-review issue.
+Before you mark it resolved.
 
 ## Method
 

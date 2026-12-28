@@ -50,7 +50,8 @@ a new session and run the same moves — always do at least that much.
 > always-available baseline. The doc is untrusted input to whatever CLI you hand it to, because
 > it is: run that CLI **read-only / sandboxed**, pass the packet **via file + stdin** (never
 > interpolated into a shell-quoted argument), and treat **each invocation as its own
-> authorization**. `llm-security` owns the full rule and the reasoning — follow it before the
+> authorization**. `app-security`'s [llm-agents.md](../app-security/llm-agents.md)
+> owns the full rule and the reasoning — follow it before the
 > first hop.
 
 ## Opening frame (set before attacking)

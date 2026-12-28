@@ -93,6 +93,6 @@ skipped, because the call looks like an ordinary function call rather than a dis
 Anything placed in a prompt has been disclosed to whoever operates that endpoint — including
 data pulled in by a retrieval step or returned by a tool call, which no one wrote an explicit
 `send()` for. Check the retention and training terms of the endpoint actually in use,
-minimize what enters context, and use the **`llm-security`** skill for the prompt-side
+minimize what enters context, and use [llm-agents.md](./llm-agents.md) for the prompt-side
 controls. Withdrawal should reach the vendor too; where you cannot delete from them, that is
 an argument for having sent less in the first place.

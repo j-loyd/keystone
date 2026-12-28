@@ -1,17 +1,12 @@
----
-name: api-security
-description: Security review for APIs — the OWASP API Security Top 10 (2023) for REST, GraphQL, and webhooks / third-party consumption, with the idempotency, SSRF, and inventory details reviews usually miss. Use when building or reviewing any endpoint, resolver, webhook receiver, or outbound API call. Pairs with app-security (web) and llm-security (agent).
----
-
 # API Security
 
 APIs fail differently from web pages — the top risks are **authorization** (per-object,
 per-property, per-function) and **abuse of legitimate endpoints**, not classic injection.
-This skill maps the OWASP API Security Top 10 (2023) onto REST / GraphQL / webhooks. Trace
+This file maps the OWASP API Security Top 10 (2023) onto REST / GraphQL / webhooks. Trace
 every endpoint: **who is calling, which object, which fields, how often, and do they consume
 an untrusted upstream?** Method, verdicts (confirmed / rejected / needs validation), severity
-anchors, and refusal-aware dispatch are in `app-security`; label each confirmed finding with
-its API category. For a full-codebase audit, the user runs `/cso`.
+anchors, and refusal-aware dispatch are in [SKILL.md](./SKILL.md); label each confirmed finding
+with its API category.
 
 ## OWASP API Top 10 : 2023
 
@@ -239,6 +234,3 @@ to a sink (DB/HTML/shell) unescaped. A compromised upstream shouldn't become you
 ## Resources
 
 - [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
-- Pairs with `app-security` (web/OWASP 2025) and `llm-security` (LLM Top 10).
-- [Cloudflare security-audit](https://github.com/cloudflare/security-audit-skill) — optional
-  companion for full-audit methodology (keystone marketplace entry `security-audit`).

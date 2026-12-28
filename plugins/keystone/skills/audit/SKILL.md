@@ -38,7 +38,7 @@ One per finding. Every tag **names the replacement** — a finding without one i
   throw, re-validating a value a private helper was handed by its only in-process caller, a
   default branch for an exhaustive enum. Replacement: let it fail. Name the guarantee that makes
   the check dead. **If the "internal caller" is a separate service, process, or agent, that is a
-  trust boundary, not an internal caller** — `api-security` puts it exactly: an internal caller
+  trust boundary, not an internal caller** — `app-security` puts it exactly: an internal caller
   is an unauthenticated caller with a friendlier name until something verifies it, and it
   forwards whatever a user handed it. Read the two cautions below before applying this tag.
 
@@ -92,7 +92,7 @@ net: -180 lines, -1 dep possible.
 ## Boundaries
 
 - **Over-engineering only.** Correctness bugs → the `code-reviewer` agent. Security holes → `app-security`
-  (or suggest the user run `/cso`). Performance → out of scope. Route them; don't fold them in here.
+  (or suggest a full security audit, which waits for the user's yes). Performance → out of scope. Route them; don't fold them in here.
 - **Tests are not bloat.** A smoke test or an `assert`-based self-check is the minimum, not
   excess — never flag it for deletion. (Missing tests are the reviewer's problem, not this pass's.)
 - **Lists, applies nothing.** One-shot. To act on the findings, the user runs the built-in `/simplify`
