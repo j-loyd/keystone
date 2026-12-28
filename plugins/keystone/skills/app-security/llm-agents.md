@@ -21,7 +21,7 @@ user it runs on behalf of, not just that the model chose it.
 
 ### LLM01 Prompt Injection (the core risk)
 
-- **Direct:** user input overrides your instructions ("ignore previous instructions…").
+- **Direct:** user input that talks the model out of the rules you gave it.
 - **Indirect:** instructions hidden in content the model _fetches_ — a web page, PDF, repo
   file, email, image (OCR), or tool result. This is the dangerous one for agents/RAG.
 - Defenses: keep a strong, clearly-delimited system prompt; mark external content as data,

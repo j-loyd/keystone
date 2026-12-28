@@ -142,7 +142,7 @@ skills and double-firing hooks:
 1. **Uninstall any standalone plugin whose skills keystone now carries** — in particular
    `mattpocock-skills` and `superpowers` — so the same skill isn't loaded twice. Anthropic's
    `security-guidance` plugin is not a duplicate: it adds edit-time warnings and a review when the
-   session stops, alongside keystone's on-demand security skills. Keep it if you want both.
+   session stops, alongside keystone's on-demand security skill. Keep it if you want both.
 2. **Remove the hook entries from `~/.claude/settings.json`** that point at
    `~/.claude/hooks/{instincts,guard,scan,notify}.js` — keystone's `hooks.json` now
    provides them via `${CLAUDE_PLUGIN_ROOT}`. Leaving both wired makes the hooks fire twice.

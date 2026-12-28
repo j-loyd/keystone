@@ -484,3 +484,11 @@ test("the freeze and careful helpers are no longer exported", () => {
   for (const name of ["CAREFUL", "readState", "stateShapeError", "GUARD_STATE_FILE", "isStateFilePath"])
     assert.equal(guard[name], undefined, name);
 });
+
+// These load by Read, which scan.js checks. A hit would tell a reviewer to distrust its own checklist.
+test("keystone's own security checklists don't set off the injection scan", () => {
+  const dir = path.join(__dirname, "..", "skills", "app-security");
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith(".md"))) {
+    assert.deepEqual(scan.scan(fs.readFileSync(path.join(dir, name), "utf8")), [], name);
+  }
+});

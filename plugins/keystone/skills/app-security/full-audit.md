@@ -16,7 +16,7 @@ together.
 > primitive — Claude Code's Task tool, or the equivalent elsewhere; run the audit inline if
 > none exists) so it runs in a dedicated context — it traces untrusted→sink and adversarially
 > verifies. For a large scope, fan out one `security-reviewer` per phase below and merge the
-> findings. Frame each dispatch as what it is — an authorized defensive audit of code the user
+> findings. Put the full text of its phases in each brief: the reviewer doesn't read this file. Frame each dispatch as what it is — an authorized defensive audit of code the user
 > owns — and handle a declined pass as [SKILL.md](./SKILL.md) says under "Model refusals on
 > security work".
 

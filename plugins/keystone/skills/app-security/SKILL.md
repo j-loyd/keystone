@@ -19,6 +19,10 @@ skill adds is the method, the verdict discipline, and the places reviews keep mi
 - **Anything that calls an LLM, runs an agent loop, gives a model tools, does RAG, or puts
   untrusted content in a prompt:** [llm-agents.md](./llm-agents.md) (OWASP LLM Top 10:2025).
 
+**A secret leaked, or may have?** If it reached a remote, treat it as compromised: **rotate it
+first, then purge history**. Purging alone leaves a live credential in every clone, fork, and CI
+log. Then search the repo and its git history for others.
+
 **Full security audit** (secrets history, supply chain, CI/CD, every OWASP list, STRIDE):
 [full-audit.md](./full-audit.md). Run it only when the user asks for one; you may offer it. For
 code you're writing or reviewing now, stay here.

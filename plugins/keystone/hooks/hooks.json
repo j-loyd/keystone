@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "R=\"${CLAUDE_PLUGIN_ROOT}\"; [ -f \"$R/hooks/guard.js\" ] || R=\"${PLUGIN_ROOT}\"; if [ -f \"$R/hooks/guard.js\" ]; then node \"$R/hooks/guard.js\"; else printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"🛑 [keystone] guard.js is unreachable, so the safety guard (freeze boundary + destructive-command gate) is INACTIVE. The plugin was most likely updated mid-session, which strands the version-pinned path baked into the hooks of this session. Approve only if you accept running unguarded; restart the session to restore protection.\"}}'; fi",
+            "command": "R=\"${CLAUDE_PLUGIN_ROOT}\"; [ -f \"$R/hooks/guard.js\" ] || R=\"${PLUGIN_ROOT}\"; if [ -f \"$R/hooks/guard.js\" ]; then node \"$R/hooks/guard.js\"; else printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"🛑 [keystone] guard.js is unreachable, so the safety guard (secret-file and dangerous-command blocks) is INACTIVE. The plugin was most likely updated mid-session, which strands the version-pinned path baked into the hooks of this session. Approve only if you accept running unguarded; restart the session to restore protection.\"}}'; fi",
             "timeout": 5,
             "statusMessage": "Safety guard..."
           }

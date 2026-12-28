@@ -38,7 +38,7 @@ One per finding. Every tag **names the replacement** — a finding without one i
   throw, re-validating a value a private helper was handed by its only in-process caller, a
   default branch for an exhaustive enum. Replacement: let it fail. Name the guarantee that makes
   the check dead. **If the "internal caller" is a separate service, process, or agent, that is a
-  trust boundary, not an internal caller** — `app-security` puts it exactly: an internal caller
+  trust boundary, not an internal caller** — an internal caller
   is an unauthenticated caller with a friendlier name until something verifies it, and it
   forwards whatever a user handed it. Read the two cautions below before applying this tag.
 
